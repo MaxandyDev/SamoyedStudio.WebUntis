@@ -12,7 +12,7 @@ class register events, absences and master data as typed C# objects.
 
 > **Which API is this?** WebUntis also offers newer interfaces. This library covers the older JSON-RPC API,
 > as described in the API documentation of 28 February 2020. Whether you can use it depends on your school's server and
-> the rights of your user account.
+> the rights of your user account. Accounts with two-factor authentication (2FA) cannot use this API.
 
 ## Features
 

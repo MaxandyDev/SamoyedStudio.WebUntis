@@ -12,7 +12,7 @@ Prüfungen, Klassenbucheinträge, Abwesenheiten und Stammdaten als typisierte C#
 
 > **Welche API ist das?** WebUntis bietet auch neuere Schnittstellen. Diese Bibliothek deckt die ältere JSON-RPC-API ab,
 > wie sie in der API-Dokumentation vom 28.02.2020 beschrieben ist. Ob du sie nutzen kannst, hängt vom Server deiner Schule und
-> den Rechten deines Benutzerkontos ab.
+> den Rechten deines Benutzerkontos ab. Konten mit Zwei-Faktor-Anmeldung (2FA) können diese API nicht nutzen.
 
 ## Funktionen
 
