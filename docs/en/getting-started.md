@@ -14,6 +14,10 @@ https://school.webuntis.com/WebUntis/?school=my-school
 You also need the user name and password of a WebUntis account. Accounts that can only log in through single sign-on
 (e.g. Microsoft or IServ) have no WebUntis password and usually cannot be used.
 
+> **Two-factor authentication:** WebUntis blocks this API for accounts with activated 2FA. This is a restriction of the
+> server that the library cannot change. Do not turn off 2FA on an account with extensive rights. Ask your school for a
+> separate account that only has the rights your program needs.
+
 ## 2. Install the package
 
 ```bash
@@ -70,6 +74,7 @@ static int ToApiDate(DateTime date) => int.Parse(date.ToString("yyyyMMdd", Cultu
 | Message | Cause |
 | --- | --- |
 | `-8504 bad credentials` | User name or password is wrong, or the account uses single sign-on |
+| Login fails although user name and password are correct | The account probably uses two-factor authentication, see [step 1](#1-find-server-and-school) |
 | `-8509 no right for …` | Your account lacks the right for this method, see the [API reference](api-reference.md) |
 | `-8520 not authenticated` | The session has expired; log in again |
 | `WebUntisNotAuthenticatedException` | `StartSessionAsync` was not called or failed |
