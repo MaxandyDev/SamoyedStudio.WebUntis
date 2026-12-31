@@ -1,0 +1,26 @@
+# Build-Ausgaben
+[Bb]in/
+[Oo]bj/
+artifacts/
+*.nupkg
+*.snupkg
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Testergebnisse und Abdeckung
+[Tt]est[Rr]esult*/
+*.trx
+coverage/
+coverage*.xml
+coverage*.json
+*.coverage
+
+# Logdateien
+*.log

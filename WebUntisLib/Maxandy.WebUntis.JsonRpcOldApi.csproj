@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>WebUntis</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Every public member needs a documentation comment; missing or broken ones fail the build. -->
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <WarningsAsErrors>$(WarningsAsErrors);CS1570;CS1571;CS1572;CS1573;CS1574;CS1584;CS1591</WarningsAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>Maxandy.WebUntis.JsonRpcOldApi</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Max Veremennikov</Authors>
+    <Copyright>Copyright (c) 2026 Max Veremennikov</Copyright>
+    <Description>Unofficial .NET client for the classic WebUntis JSON-RPC API (jsonrpc.do): timetables, substitutions, exams, class register events, absences and master data. Not affiliated with Untis GmbH.</Description>
+    <PackageTags>webuntis;untis;timetable;stundenplan;school;schule;json-rpc;api;client</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/MaxandyDev/SamoyedStudio.WebUntis</PackageProjectUrl>
+    <PackageReleaseNotes>https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/CHANGELOG.md</PackageReleaseNotes>
+    <RepositoryUrl>https://github.com/MaxandyDev/SamoyedStudio.WebUntis</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <!-- Symbols and source links allow users to step into the library while debugging. -->
+  <PropertyGroup>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>
