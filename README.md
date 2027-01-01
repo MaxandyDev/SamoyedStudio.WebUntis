@@ -15,7 +15,8 @@ class register events, absences and master data as typed C# objects.
 > the rights of your user account. Accounts with two-factor authentication (2FA) cannot use this API.
 
 > **Version 2.0 is under development.** This branch already contains the new structure, in which the JSON-RPC API is one of
-> several APIs. OneRoster and the Untis Platform APIs will follow. The published version 1.0.0 covers the JSON-RPC API only;
+> several APIs, and the new [OneRoster client](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/oneroster.md).
+> The Untis Platform APIs will follow. The published version 1.0.0 covers the JSON-RPC API only;
 > its documentation is available under [tag v1.0.0](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/tree/v1.0.0).
 
 ## Features
@@ -67,6 +68,7 @@ The host name and the school name are part of your WebUntis address:
 | [Examples](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/examples.md) | Code snippets for every method |
 | [Errors, logging and configuration](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/configuration.md) | Exceptions, log file, dependency injection, tests |
 | [API reference](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/api-reference.md) | Methods, required rights, result types |
+| [OneRoster](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/oneroster.md) | Client for the OneRoster API (version 2.0) |
 | [Changelog](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/CHANGELOG.md) | Changes per version |
 
 ## Contributing and security

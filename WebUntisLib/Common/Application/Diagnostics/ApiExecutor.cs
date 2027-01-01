@@ -1,5 +1,3 @@
-using WebUntis.Common.Application.Interfaces;
-
 namespace WebUntis.Common.Application.Diagnostics
 {
     /// <summary>Runs API calls of a client with its error mode: throw or log.</summary>
@@ -7,21 +5,18 @@ namespace WebUntis.Common.Application.Diagnostics
     {
         private readonly ClientDiagnostics _diagnostics;
 
-        public IRestClient Rest { get; }
-
-        public ApiExecutor(IRestClient rest, ClientDiagnostics diagnostics)
+        public ApiExecutor(ClientDiagnostics diagnostics)
         {
-            Rest = rest;
             _diagnostics = diagnostics;
         }
 
         /// <summary>Returns the result, or the default value if an error was logged instead of thrown.</summary>
-        public async Task<TResult> ExecuteAsync<TResult>(string message, Func<IRestClient, Task<TResult>> call)
+        public async Task<TResult> QueryAsync<TResult>(string message, Func<Task<TResult>> call)
         {
             try
             {
                 _diagnostics.LogCall(message);
-                return await call(Rest).ConfigureAwait(false);
+                return await call().ConfigureAwait(false);
             }
             catch (Exception ex) when (ClientDiagnostics.CanHandle(ex))
             {
@@ -30,10 +25,10 @@ namespace WebUntis.Common.Application.Diagnostics
         }
 
         /// <summary>Returns true on success, or false if an error was logged instead of thrown.</summary>
-        public Task<bool> ExecuteAsync(string message, Func<IRestClient, Task> call)
-            => ExecuteAsync(message, async rest =>
+        public Task<bool> CommandAsync(string message, Func<Task> call)
+            => QueryAsync(message, async () =>
             {
-                await call(rest).ConfigureAwait(false);
+                await call().ConfigureAwait(false);
                 return true;
             });
     }

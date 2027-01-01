@@ -77,7 +77,7 @@ namespace WebUntis.Tests.Common
         {
             var requested = new List<int>();
 
-            List<int> all = await PageReader.ReadAllAsync(new ListQuery { Limit = 3 }, query =>
+            List<int> all = await PageReader.ReadAllAsync(new ListQuery { Limit = 3 }, i => i.ToString(), query =>
             {
                 requested.Add(query.Offset);
                 return Task.FromResult(Enumerable.Range(0, total).Skip(query.Offset).Take(query.Limit).ToList());
@@ -85,6 +85,28 @@ namespace WebUntis.Tests.Common
 
             Assert.Equal(Enumerable.Range(0, total), all);
             Assert.Equal(offsets, requested);
+        }
+
+        [Fact]
+        public async Task PageReader_ServerIgnoresLimit_StopsAfterFirstPage()
+        {
+            int calls = 0;
+
+            List<int> all = await PageReader.ReadAllAsync(new ListQuery { Limit = 2 }, i => i.ToString(), _ =>
+            {
+                calls++;
+                return Task.FromResult(new List<int> { 1, 2, 3 });
+            });
+
+            Assert.Equal(3, all.Count);
+            Assert.Equal(1, calls);
+        }
+
+        [Fact]
+        public async Task PageReader_ServerIgnoresOffset_DoesNotLoopForever()
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(() => PageReader.ReadAllAsync(new ListQuery { Limit = 2 },
+                i => i.ToString(), _ => Task.FromResult(new List<int> { 1, 2 })));
         }
 
         private static string Text(ListQuery query) => string.Join("&", query.ToParameters().Select(p => $"{p.Key}={p.Value}"));

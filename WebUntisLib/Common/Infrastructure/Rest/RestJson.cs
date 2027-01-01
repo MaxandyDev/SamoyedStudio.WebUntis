@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using WebUntis.Common.Infrastructure.Rest.Converters;
 
 namespace WebUntis.Common.Infrastructure.Rest
 {
@@ -12,7 +13,8 @@ namespace WebUntis.Common.Infrastructure.Rest
         /// </summary>
         public static JsonSerializerOptions Options { get; } = new(JsonSerializerDefaults.Web)
         {
-            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+            Converters = { new TextConverter(), new BooleanConverter(), new DateConverter(), new TimestampConverter() }
         };
     }
 }
