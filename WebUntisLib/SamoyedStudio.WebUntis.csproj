@@ -14,11 +14,11 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <PackageId>Maxandy.WebUntis.JsonRpcOldApi</PackageId>
-    <Version>2.0.0-beta.1</Version>
+    <PackageId>SamoyedStudio.WebUntis</PackageId>
+    <Version>2.0.0-beta.2</Version>
     <Authors>Max Veremennikov</Authors>
     <Copyright>Copyright (c) 2026 Max Veremennikov</Copyright>
-    <Description>Unofficial .NET client for all three WebUntis APIs: the classic JSON-RPC API (jsonrpc.do), OneRoster 1.1 and the Untis Platform APIs. Timetables, substitutions, exams, absences, master data, events and messages. Version 1.0.0 contains the JSON-RPC API only. Not affiliated with Untis GmbH.</Description>
+    <Description>Unofficial .NET client for all three WebUntis APIs: the classic JSON-RPC API (jsonrpc.do), OneRoster 1.1 and the Untis Platform APIs. Timetables, substitutions, exams, absences, master data, events and messages. Successor of Maxandy.WebUntis.JsonRpcOldApi. Not affiliated with Untis GmbH.</Description>
     <PackageTags>webuntis;untis;untis-platform;oneroster;json-rpc;rest;timetable;stundenplan;vertretungsplan;school;schule;api;client</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>

@@ -26,7 +26,7 @@ Außerdem brauchst du Benutzername und Passwort eines WebUntis-Kontos. Konten, d
 ```bash
 dotnet new console -o MyTimetable
 cd MyTimetable
-dotnet add package Maxandy.WebUntis.JsonRpcOldApi --prerelease
+dotnet add package SamoyedStudio.WebUntis --prerelease
 ```
 
 ## 3. Stundenplan lesen

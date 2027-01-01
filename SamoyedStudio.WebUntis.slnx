@@ -1,4 +1,4 @@
 <Solution>
   <Project Path="TestWebUntis/TestWebUntis.csproj" Id="801abfbd-fc66-4fbb-8253-e42bcf604e96" />
-  <Project Path="WebUntisLib/Maxandy.WebUntis.JsonRpcOldApi.csproj" />
+  <Project Path="WebUntisLib/SamoyedStudio.WebUntis.csproj" />
 </Solution>
