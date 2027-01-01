@@ -65,18 +65,18 @@ namespace WebUntis.Tests.Common
         {
             var logger = new RecordingLogger();
             var diagnostics = new ClientDiagnostics(logger);
-            var executor = new ApiExecutor(null, diagnostics);
+            var executor = new ApiExecutor(diagnostics);
 
-            await Assert.ThrowsAsync<InvalidOperationException>(() => executor.ExecuteAsync<string>("call", _ => throw new InvalidOperationException()));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => executor.QueryAsync<string>("call", () => throw new InvalidOperationException()));
             Assert.Empty(logger.Entries);
 
             diagnostics.EnableLogging = true;
-            Assert.Null(await executor.ExecuteAsync<string>("call", _ => throw new InvalidOperationException()));
-            Assert.False(await executor.ExecuteAsync("call", _ => Task.FromException(new InvalidOperationException())));
-            Assert.True(await executor.ExecuteAsync("call", _ => Task.CompletedTask));
+            Assert.Null(await executor.QueryAsync<string>("call", () => throw new InvalidOperationException()));
+            Assert.False(await executor.CommandAsync("call", () => Task.FromException(new InvalidOperationException())));
+            Assert.True(await executor.CommandAsync("call", () => Task.CompletedTask));
             Assert.Equal(2, logger.Entries.Count(e => e.Level == ELogLevel.Error));
             await Assert.ThrowsAsync<OperationCanceledException>(
-                () => executor.ExecuteAsync("call", _ => Task.FromException(new OperationCanceledException())));
+                () => executor.CommandAsync("call", () => Task.FromException(new OperationCanceledException())));
         }
     }
 }
