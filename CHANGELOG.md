@@ -25,8 +25,9 @@ Version 2.0 adds the OneRoster and Untis Platform APIs next to the JSON-RPC API.
 
 - `OneRosterClient` for all 22 endpoints of the OneRoster 1.1 API: schools, users, students, teachers, lessons, school
   years and enrollments.
-- `PlatformClient` for the Untis Platform APIs: rooms, subjects, timetables, exams, lessons, student absences and reasons for
-  teacher absences.
+- `PlatformClient` for the Untis Platform APIs:
+  - read, create and change students, teachers, legal guardians, school classes and users
+  - read rooms, subjects, timetables, exams, lessons, student absences and reasons for teacher absences
 - `IWebUntisClient` contains the logging settings that all clients have in common.
 - Foundation for the OneRoster and Platform APIs: environments, credentials, access tokens, paging, filters,
   request limit and detailed errors (`WebUntisApiException`, `WebUntisAuthenticationException`).

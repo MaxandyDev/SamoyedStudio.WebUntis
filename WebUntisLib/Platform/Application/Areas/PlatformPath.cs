@@ -7,6 +7,8 @@ namespace WebUntis.Platform.Application.Areas
 
         public static string V1(string resource) => $"{Base}v1/{resource}";
 
+        public static string V2(string resource) => $"{Base}v2/{resource}";
+
         public static string V3(string resource) => $"{Base}v3/{resource}";
     }
 }

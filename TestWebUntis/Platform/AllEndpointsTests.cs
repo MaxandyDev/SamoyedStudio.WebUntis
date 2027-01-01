@@ -9,6 +9,8 @@ namespace WebUntis.Tests.Platform
     public class AllEndpointsTests
     {
         public static IEnumerable<object[]> AllCalls => PlatformCalls.All;
+        public static IEnumerable<object[]> ReadingCalls => PlatformCalls.Reading;
+        public static IEnumerable<object[]> WritingCalls => PlatformCalls.Writing;
 
         private static Task<object> Invoke(PlatformFixture api, string name, CancellationToken ct = default)
             => PlatformCalls.Find(name).Invoke(api.Client, ct);
@@ -46,7 +48,35 @@ namespace WebUntis.Tests.Platform
         }
 
         [Theory]
-        [MemberData(nameof(AllCalls))]
+        [MemberData(nameof(WritingCalls))]
+        public async Task Writing_SendsExactBody(string name)
+        {
+            PlatformCall call = PlatformCalls.Find(name);
+            using var api = new PlatformFixture(call.Response);
+
+            await Invoke(api, name);
+
+            Assert.Equal(call.Method, api.Server.LastCall.Method.Method);
+            Assert.Equal(call.Body, api.Server.LastCall.Body);
+            Assert.Equal("application/json", api.Server.LastCall.ContentType);
+        }
+
+        [Theory]
+        [MemberData(nameof(WritingCalls))]
+        public async Task Writing_IsNeverRepeated(string name)
+        {
+            foreach (HttpStatusCode status in new[] { HttpStatusCode.TooManyRequests, HttpStatusCode.ServiceUnavailable, HttpStatusCode.Unauthorized })
+            {
+                using var api = new PlatformFixture();
+                api.Server.Respond("", status, retryAfter: "0");
+
+                await Assert.ThrowsAsync<WebUntisHttpException>(() => Invoke(api, name));
+                Assert.Single(api.Server.Calls);
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(ReadingCalls))]
         public async Task OverloadedServer_IsAskedAgain(string name)
         {
             using var api = new PlatformFixture();
@@ -60,12 +90,13 @@ namespace WebUntis.Tests.Platform
         [MemberData(nameof(AllCalls))]
         public async Task LoggingEnabled_ErrorIsLoggedAndReturnsNull(string name)
         {
-            using var api = new PlatformFixture("<html>");
+            using var api = new PlatformFixture();
+            api.Server.Respond("<html>", HttpStatusCode.BadGateway);
             api.Client.EnableLogging = true;
 
-            Assert.Null(await Invoke(api, name));
+            Assert.True(await Invoke(api, name) is null or false);
 
-            Assert.IsType<WebUntisSerializationException>(Assert.Single(api.Logger.Entries, e => e.Level == ELogLevel.Error).Exception);
+            Assert.IsType<WebUntisHttpException>(Assert.Single(api.Logger.Entries, e => e.Level == ELogLevel.Error).Exception);
         }
 
         [Theory]

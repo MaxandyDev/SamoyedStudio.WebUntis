@@ -2,11 +2,11 @@
 
 [Deutsch](../de/platform.md)
 
-`PlatformClient` reads timetables, exams, lessons, absences, rooms and subjects through the
+`PlatformClient` gives access to master data, timetables, exams, lessons and absences through the
 [Untis Platform APIs](https://developer.untis.com/api-reference/webuntis-apis/).
 
-> This client is part of version 2.0, which is still under development. So far it contains the reading methods listed below.
-> Master data of people and writing methods will follow. It is tested with simulated responses, not yet with a real server.
+> This client is part of version 2.0, which is still under development. So far it contains the methods listed below. Writing
+> absences, events and messages will follow. It is tested with simulated responses, not yet with a real server.
 
 It uses the same [credentials and environments](oneroster.md#credentials) as the OneRoster client.
 
@@ -33,6 +33,9 @@ Create the client once and reuse it. Access tokens are requested and renewed aut
 
 | Area | Methods |
 | --- | --- |
+| `Students` | Read, create, change, `SetNationalIdsAsync` |
+| `Teachers`, `LegalGuardians` | Read, create, change, `SetNationalIdsAsync` |
+| `Classes`, `Users` | Read, create, change |
 | `Rooms`, `Subjects` | `GetAllAsync`, `GetPageAsync`, `GetAsync` (by external id) |
 | `Timetable` | `GetAsync`, `GetPeriodsAsync`, `GetDeletedPeriodsAsync` |
 | `Exams` | `GetAllAsync`, `GetTypesAsync` |
@@ -40,8 +43,72 @@ Create the client once and reuse it. Access tokens are requested and renewed aut
 | `StudentAbsences` | `GetAsync`, `GetReportByStudentAsync`, `GetReportByClassAsync`, `GetLessonReportAsync` |
 | `TeacherAbsences` | `GetReasonsAsync` |
 
+"Read" stands for `GetAllAsync`, `GetPageAsync` and `GetAsync`, "create" for `CreateAsync` and "change" for `UpdateAsync`.
+The API cannot delete master data.
+
 [Filter, order and pages](oneroster.md#filter-order-and-pages) work in the same way as for OneRoster. Properties have the same
 names as in the Untis documentation.
+
+## Create and change master data
+
+> **Test writing methods in the integration environment first.** In `WebUntisEnvironment.Production` they change the real data
+> of the school immediately.
+
+```csharp
+using WebUntis.Platform.Application.Inputs;
+
+// Create
+await platform.Students.CreateAsync([
+    new StudentInput
+    {
+        LastName = "Mustermann",
+        Forename = "Erika",
+        ShortName = "MustermannE",
+        ExternKey = "S-1001",
+        ClassAssignment = new() { ClassName = "1A", StartDate = new DateOnly(2026, 9, 1) }
+    }
+]);
+
+// Change: load, take over all values, change one of them
+var student = await platform.Students.GetAsync("S-1001");
+await platform.Students.UpdateAsync([StudentInput.FromExisting(student) with { Text = "New text" }]);
+
+// Only change or delete the national id
+await platform.Students.SetNationalIdsAsync(new Dictionary<long, string> { [student.Id] = "N-42" });
+```
+
+- **Always use `FromExisting` for changes.** Untis does not document whether values that are not sent remain or are deleted.
+  `FromExisting` therefore takes over all current values. The exception are the school classes of students, because the API
+  reads them as a list but only accepts a single one.
+- Values that are `null` are not sent, so they cannot be used to clear a field.
+- All entries of a call are sent in one request. If the server finds errors, `WebUntisApiException.ValidationErrors` lists them
+  with the position of the entry.
+- **Writing requests are never repeated automatically.** After a timeout, check whether the data was saved before you try again.
+  Otherwise you could create duplicate entries.
+- If a student or teacher has no user account yet and `User` is set, `UpdateAsync` creates one.
+- `Users.CreateAsync(users, sendPasswords: false)` prevents the message with the passwords to the administrator.
+
+### Classes and students of a school year
+
+```csharp
+using WebUntis.Common.Application.Queries;
+using WebUntis.OneRoster;
+
+// School years come from OneRoster. Their id is the same in both APIs.
+static async Task<long> GetCurrentYearAsync(OneRosterClient roster)
+{
+    DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+    var years = await roster.AcademicSessions.GetAllAsync();
+    return long.Parse(years.First(y => y.StartDate <= today && today <= y.EndDate).SourcedId);
+}
+
+long yearId = 20; // result of GetCurrentYearAsync
+var classes = await platform.Classes.GetAllAsync(new ListQuery { Filter = ApiFilter.Raw($"schoolyearId={yearId}") });
+var students = await platform.Students.GetAllAsync(yearId);
+```
+
+Without a school year, classes and class assignments of all school years are returned. Unlike in OneRoster, a class is a school
+class such as "1A" here.
 
 ## Timetable
 
