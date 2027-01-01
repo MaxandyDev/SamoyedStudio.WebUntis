@@ -1,5 +1,7 @@
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using WebUntis.Common.Domain.Enums;
 
 namespace WebUntis.Common.Infrastructure.Rest.Converters
 {
@@ -16,6 +18,10 @@ namespace WebUntis.Common.Infrastructure.Rest.Converters
 
         private sealed class Converter<TEnum> : JsonConverter<TEnum> where TEnum : struct, Enum
         {
+            private static readonly JsonNamingPolicy Names = typeof(TEnum).IsDefined(typeof(LowerCaseNamesAttribute))
+                ? JsonNamingPolicy.SnakeCaseLower
+                : JsonNamingPolicy.SnakeCaseUpper;
+
             public override bool HandleNull => true;
 
             public override TEnum Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
@@ -31,7 +37,13 @@ namespace WebUntis.Common.Infrastructure.Rest.Converters
             }
 
             public override void Write(Utf8JsonWriter writer, TEnum value, JsonSerializerOptions options)
-                => writer.WriteStringValue(JsonNamingPolicy.SnakeCaseUpper.ConvertName(value.ToString()));
+            {
+                // Sending an unknown value would replace the correct value on the server.
+                if (EqualityComparer<TEnum>.Default.Equals(value, default))
+                    throw new ArgumentException($"{typeof(TEnum).Name}.{value} cannot be sent to the server.");
+
+                writer.WriteStringValue(Names.ConvertName(value.ToString()));
+            }
         }
     }
 }

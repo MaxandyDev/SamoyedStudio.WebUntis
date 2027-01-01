@@ -2,12 +2,12 @@
 
 [English](../en/platform.md)
 
-`PlatformClient` liest Stundenpläne, Prüfungen, Unterrichte, Abwesenheiten, Räume und Fächer über die
+`PlatformClient` bietet Zugriff auf Stammdaten, Stundenpläne, Prüfungen, Unterrichte und Abwesenheiten über die
 [Platform-APIs von Untis](https://developer.untis.com/api-reference/webuntis-apis/).
 
-> Dieser Client gehört zu Version 2.0, die noch in Entwicklung ist. Bisher enthält er die unten aufgeführten lesenden Methoden.
-> Stammdaten von Personen und schreibende Methoden folgen. Er ist mit simulierten Antworten getestet, aber noch nicht mit einem
-> echten Server.
+> Dieser Client gehört zu Version 2.0, die noch in Entwicklung ist. Bisher enthält er die unten aufgeführten Methoden. Das
+> Schreiben von Abwesenheiten, Veranstaltungen und Nachrichten folgt. Er ist mit simulierten Antworten getestet, aber noch nicht
+> mit einem echten Server.
 
 Er verwendet dieselben [Zugangsdaten und Umgebungen](oneroster.md#zugangsdaten) wie der OneRoster-Client.
 
@@ -34,6 +34,9 @@ Erzeuge den Client einmal und verwende ihn mehrfach. Zugriffstoken werden automa
 
 | Bereich | Methoden |
 | --- | --- |
+| `Students` | Lesen, anlegen, ändern, `SetNationalIdsAsync` |
+| `Teachers`, `LegalGuardians` | Lesen, anlegen, ändern, `SetNationalIdsAsync` |
+| `Classes`, `Users` | Lesen, anlegen, ändern |
 | `Rooms`, `Subjects` | `GetAllAsync`, `GetPageAsync`, `GetAsync` (über die externe ID) |
 | `Timetable` | `GetAsync`, `GetPeriodsAsync`, `GetDeletedPeriodsAsync` |
 | `Exams` | `GetAllAsync`, `GetTypesAsync` |
@@ -41,8 +44,72 @@ Erzeuge den Client einmal und verwende ihn mehrfach. Zugriffstoken werden automa
 | `StudentAbsences` | `GetAsync`, `GetReportByStudentAsync`, `GetReportByClassAsync`, `GetLessonReportAsync` |
 | `TeacherAbsences` | `GetReasonsAsync` |
 
+„Lesen“ steht für `GetAllAsync`, `GetPageAsync` und `GetAsync`, „anlegen“ für `CreateAsync` und „ändern“ für `UpdateAsync`.
+Stammdaten löschen kann die API nicht.
+
 [Filter, Sortierung und Seiten](oneroster.md#filter-sortierung-und-seiten) funktionieren wie bei OneRoster. Die Eigenschaften
 heißen so wie in der Dokumentation von Untis.
+
+## Stammdaten anlegen und ändern
+
+> **Teste schreibende Methoden zuerst in der Testumgebung.** Mit `WebUntisEnvironment.Production` ändern sie sofort die echten
+> Daten der Schule.
+
+```csharp
+using WebUntis.Platform.Application.Inputs;
+
+// Anlegen
+await platform.Students.CreateAsync([
+    new StudentInput
+    {
+        LastName = "Mustermann",
+        Forename = "Erika",
+        ShortName = "MustermannE",
+        ExternKey = "S-1001",
+        ClassAssignment = new() { ClassName = "1A", StartDate = new DateOnly(2026, 9, 1) }
+    }
+]);
+
+// Ändern: laden, alle Werte übernehmen, einen davon ändern
+var student = await platform.Students.GetAsync("S-1001");
+await platform.Students.UpdateAsync([StudentInput.FromExisting(student) with { Text = "Neuer Text" }]);
+
+// Nur die nationale ID ändern oder löschen
+await platform.Students.SetNationalIdsAsync(new Dictionary<long, string> { [student.Id] = "N-42" });
+```
+
+- **Verwende zum Ändern immer `FromExisting`.** Untis dokumentiert nicht, ob nicht gesendete Werte erhalten bleiben oder gelöscht
+  werden. `FromExisting` übernimmt deshalb alle aktuellen Werte. Ausgenommen sind die Klassen von Schülern, weil die API sie als
+  Liste liefert, aber nur eine einzelne annimmt.
+- Werte mit `null` werden nicht gesendet. Ein Feld lässt sich damit also nicht leeren.
+- Alle Einträge eines Aufrufs gehen in einer Anfrage an den Server. Findet er Fehler, listet `WebUntisApiException.ValidationErrors`
+  sie mit der Position des Eintrags auf.
+- **Schreibende Anfragen werden nie automatisch wiederholt.** Prüfe nach einem Timeout, ob die Daten gespeichert wurden, bevor du es
+  noch einmal versuchst. Sonst könnten doppelte Einträge entstehen.
+- Hat ein Schüler oder Lehrer noch kein Benutzerkonto und ist `User` gesetzt, legt `UpdateAsync` eines an.
+- `Users.CreateAsync(users, sendPasswords: false)` verhindert die Nachricht mit den Passwörtern an den Administrator.
+
+### Klassen und Schüler eines Schuljahres
+
+```csharp
+using WebUntis.Common.Application.Queries;
+using WebUntis.OneRoster;
+
+// Die Schuljahre liefert OneRoster. Ihre ID ist in beiden APIs gleich.
+static async Task<long> GetCurrentYearAsync(OneRosterClient roster)
+{
+    DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+    var years = await roster.AcademicSessions.GetAllAsync();
+    return long.Parse(years.First(y => y.StartDate <= today && today <= y.EndDate).SourcedId);
+}
+
+long yearId = 20; // Ergebnis von GetCurrentYearAsync
+var classes = await platform.Classes.GetAllAsync(new ListQuery { Filter = ApiFilter.Raw($"schoolyearId={yearId}") });
+var students = await platform.Students.GetAllAsync(yearId);
+```
+
+Ohne Schuljahr werden Klassen und Klassenzuordnungen aller Schuljahre geliefert. Anders als bei OneRoster ist eine Klasse hier eine
+Schulklasse wie „1A“.
 
 ## Stundenplan
 

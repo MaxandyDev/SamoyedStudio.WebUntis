@@ -1,10 +1,22 @@
 using WebUntis.Platform;
+using WebUntis.Platform.Application.Inputs;
 using WebUntis.Platform.Application.Queries;
+using WebUntis.Platform.Domain.Enums;
 
 namespace WebUntis.Tests.Platform.Support
 {
     /// <summary>Every supported endpoint with its address, a complete response and the method that calls it.</summary>
-    public sealed record PlatformCall(string Name, string Url, string Response, Func<IPlatformClient, CancellationToken, Task<object>> Invoke);
+    public sealed record PlatformCall(string Name, string Url, string Response, Func<IPlatformClient, CancellationToken, Task<object>> Invoke)
+    {
+        /// <summary>HTTP method.</summary>
+        public string Method { get; init; } = "GET";
+
+        /// <summary>Expected content of the request, or null if the call is not tested here.</summary>
+        public string Body { get; init; }
+
+        /// <summary>Writing calls must never be repeated.</summary>
+        public bool IsWriting => Method != "GET";
+    }
 
     public static class PlatformCalls
     {
@@ -12,6 +24,212 @@ namespace WebUntis.Tests.Platform.Support
 
         private static readonly PlatformCall[] Calls =
         {
+            new("students", "v3/students?limit=100&offset=0",
+                """
+                {"students":[{"id":1,"dateLastModified":"2025-08-01T00:00:00Z","lastName":"Bach","shortName":"BachA","externKey":"S1","nationalId":"N1","catalogNumber":3,"attestationRequirement":true,"attestationRequirementSince":"2025-09-02","compulsorySchooling":true,"adult":false,"active":true,"forename":"Anna","gender":"female","birthDate":"2010-03-15","entryDate":"2020-09-01","exitDate":"2028-07-31","text":"t","classAssignments":[{"classId":5,"classExternKey":"K","className":"1A","startDate":"2025-09-01","endDate":"2026-07-31"}],"classAssignment":{"classId":5,"startDate":"2025-09-01"},"address":{"street":"S","city":"C","postCode":"1","country":"DE","email":"a@example.com","phone":"2","mobile":"3","fax":"4"},"user":{"id":9,"dateLastModified":"2025-08-01T00:00:00Z","name":"bach","externKey":"u9","languageCode":"de","email":"b@example.com","office365Id":"o","enabled":false,"externUuid":"uuid-9"},"studentAttributes":{"Own Key":"v"}}]}
+                """,
+                (c, ct) => Box(c.Students.GetAllAsync(ct: ct))),
+            new("students single", "v3/students/a%2F1",
+                """
+                {"id":1,"dateLastModified":"2025-08-01T00:00:00Z","lastName":"Bach","shortName":"BachA","externKey":"S1","nationalId":"N1","catalogNumber":3,"attestationRequirement":true,"attestationRequirementSince":"2025-09-02","compulsorySchooling":true,"adult":false,"active":true,"forename":"Anna","gender":"female","birthDate":"2010-03-15","entryDate":"2020-09-01","exitDate":"2028-07-31","text":"t","classAssignments":[{"classId":5,"classExternKey":"K","className":"1A","startDate":"2025-09-01","endDate":"2026-07-31"}],"classAssignment":{"classId":5,"startDate":"2025-09-01"},"address":{"street":"S","city":"C","postCode":"1","country":"DE","email":"a@example.com","phone":"2","mobile":"3","fax":"4"},"user":{"id":9,"dateLastModified":"2025-08-01T00:00:00Z","name":"bach","externKey":"u9","languageCode":"de","email":"b@example.com","office365Id":"o","enabled":false,"externUuid":"uuid-9"},"studentAttributes":{"Own Key":"v"}}
+                """,
+                (c, ct) => Box(c.Students.GetAsync("a/1", ct))),
+            new("students create", "v3/students",
+                """
+                {"students":[{"id":1,"dateLastModified":"2025-08-01T00:00:00Z","lastName":"Bach","shortName":"BachA","externKey":"S1","nationalId":"N1","catalogNumber":3,"attestationRequirement":true,"attestationRequirementSince":"2025-09-02","compulsorySchooling":true,"adult":false,"active":true,"forename":"Anna","gender":"female","birthDate":"2010-03-15","entryDate":"2020-09-01","exitDate":"2028-07-31","text":"t","classAssignments":[{"classId":5,"classExternKey":"K","className":"1A","startDate":"2025-09-01","endDate":"2026-07-31"}],"classAssignment":{"classId":5,"startDate":"2025-09-01"},"address":{"street":"S","city":"C","postCode":"1","country":"DE","email":"a@example.com","phone":"2","mobile":"3","fax":"4"},"user":{"id":9,"dateLastModified":"2025-08-01T00:00:00Z","name":"bach","externKey":"u9","languageCode":"de","email":"b@example.com","office365Id":"o","enabled":false,"externUuid":"uuid-9"},"studentAttributes":{"Own Key":"v"}}]}
+                """,
+                (c, ct) => Box(c.Students.CreateAsync(new[] { new StudentInput { LastName = "Bach", ShortName = "BachA" } }, ct)))
+                {
+                    Method = "POST",
+                    Body =
+                        """
+                        {"students":[{"lastName":"Bach","shortName":"BachA"}]}
+                        """
+                },
+            new("students update", "v3/students",
+                """
+                {"students":[{"id":1,"dateLastModified":"2025-08-01T00:00:00Z","lastName":"Bach","shortName":"BachA","externKey":"S1","nationalId":"N1","catalogNumber":3,"attestationRequirement":true,"attestationRequirementSince":"2025-09-02","compulsorySchooling":true,"adult":false,"active":true,"forename":"Anna","gender":"female","birthDate":"2010-03-15","entryDate":"2020-09-01","exitDate":"2028-07-31","text":"t","classAssignments":[{"classId":5,"classExternKey":"K","className":"1A","startDate":"2025-09-01","endDate":"2026-07-31"}],"classAssignment":{"classId":5,"startDate":"2025-09-01"},"address":{"street":"S","city":"C","postCode":"1","country":"DE","email":"a@example.com","phone":"2","mobile":"3","fax":"4"},"user":{"id":9,"dateLastModified":"2025-08-01T00:00:00Z","name":"bach","externKey":"u9","languageCode":"de","email":"b@example.com","office365Id":"o","enabled":false,"externUuid":"uuid-9"},"studentAttributes":{"Own Key":"v"}}]}
+                """,
+                (c, ct) => Box(c.Students.UpdateAsync(new[] { new StudentInput { Id = 1, LastName = "Bach", ShortName = "BachA" } }, ct)))
+                {
+                    Method = "PUT",
+                    Body =
+                        """
+                        {"students":[{"id":1,"lastName":"Bach","shortName":"BachA"}]}
+                        """
+                },
+            new("students national ids", "v3/students",
+                """
+                true
+                """,
+                (c, ct) => Box(c.Students.SetNationalIdsAsync(new Dictionary<long, string> { [1] = "N", [2] = null }, ct)))
+                {
+                    Method = "PATCH",
+                    Body =
+                        """
+                        {"students":[{"id":1,"nationalId":"N"},{"id":2,"nationalId":""}]}
+                        """
+                },
+            new("teachers", "v2/teachers?limit=100&offset=0",
+                """
+                {"teachers":[{"id":1,"dateLastModified":"2025-08-01T00:00:00Z","lastName":"Bach","shortName":"Ba","externKey":"T1","nationalId":"N1","forename":"Anna","title":"Dr.","personnelNumber":"P","text":"t","birthDate":"1980-03-15","gender":"inter","entryDate":"2020-09-01","exitDate":"2028-07-31","relevantForAccounting":true,"otherActivitiesPercentage":10,"active":true,"targetHoursPerWeek":[{"hours":22.5,"from":"2025-09-01","to":"2026-07-31"}],"room":{"id":2,"externKey":"e2","shortName":"s2","longName":"l2"},"departments":[{"id":3,"externKey":"e3","shortName":"s3","longName":"l3"}],"teachingQualifications":[{"id":4,"externKey":"e4","shortName":"s4","longName":"l4"}],"teacherStatus":[{"id":5,"externKey":"e5","shortName":"s5","longName":"l5","from":"2025-09-01","to":"2026-07-31"}],"address":{"street":"S","city":"C","postCode":"1","country":"DE","email":"a@example.com","phone":"2","mobile":"3","fax":"4"},"user":{"id":9,"dateLastModified":"2025-08-01T00:00:00Z","name":"bach","externKey":"u9","languageCode":"de","email":"b@example.com","office365Id":"o","enabled":false,"externUuid":"uuid-9"}}]}
+                """,
+                (c, ct) => Box(c.Teachers.GetAllAsync(ct: ct))),
+            new("teachers single", "v2/teachers/a%2F1",
+                """
+                {"id":1,"dateLastModified":"2025-08-01T00:00:00Z","lastName":"Bach","shortName":"Ba","externKey":"T1","nationalId":"N1","forename":"Anna","title":"Dr.","personnelNumber":"P","text":"t","birthDate":"1980-03-15","gender":"inter","entryDate":"2020-09-01","exitDate":"2028-07-31","relevantForAccounting":true,"otherActivitiesPercentage":10,"active":true,"targetHoursPerWeek":[{"hours":22.5,"from":"2025-09-01","to":"2026-07-31"}],"room":{"id":2,"externKey":"e2","shortName":"s2","longName":"l2"},"departments":[{"id":3,"externKey":"e3","shortName":"s3","longName":"l3"}],"teachingQualifications":[{"id":4,"externKey":"e4","shortName":"s4","longName":"l4"}],"teacherStatus":[{"id":5,"externKey":"e5","shortName":"s5","longName":"l5","from":"2025-09-01","to":"2026-07-31"}],"address":{"street":"S","city":"C","postCode":"1","country":"DE","email":"a@example.com","phone":"2","mobile":"3","fax":"4"},"user":{"id":9,"dateLastModified":"2025-08-01T00:00:00Z","name":"bach","externKey":"u9","languageCode":"de","email":"b@example.com","office365Id":"o","enabled":false,"externUuid":"uuid-9"}}
+                """,
+                (c, ct) => Box(c.Teachers.GetAsync("a/1", ct))),
+            new("teachers create", "v2/teachers",
+                """
+                {"teachers":[{"id":1,"dateLastModified":"2025-08-01T00:00:00Z","lastName":"Bach","shortName":"Ba","externKey":"T1","nationalId":"N1","forename":"Anna","title":"Dr.","personnelNumber":"P","text":"t","birthDate":"1980-03-15","gender":"inter","entryDate":"2020-09-01","exitDate":"2028-07-31","relevantForAccounting":true,"otherActivitiesPercentage":10,"active":true,"targetHoursPerWeek":[{"hours":22.5,"from":"2025-09-01","to":"2026-07-31"}],"room":{"id":2,"externKey":"e2","shortName":"s2","longName":"l2"},"departments":[{"id":3,"externKey":"e3","shortName":"s3","longName":"l3"}],"teachingQualifications":[{"id":4,"externKey":"e4","shortName":"s4","longName":"l4"}],"teacherStatus":[{"id":5,"externKey":"e5","shortName":"s5","longName":"l5","from":"2025-09-01","to":"2026-07-31"}],"address":{"street":"S","city":"C","postCode":"1","country":"DE","email":"a@example.com","phone":"2","mobile":"3","fax":"4"},"user":{"id":9,"dateLastModified":"2025-08-01T00:00:00Z","name":"bach","externKey":"u9","languageCode":"de","email":"b@example.com","office365Id":"o","enabled":false,"externUuid":"uuid-9"}}]}
+                """,
+                (c, ct) => Box(c.Teachers.CreateAsync(new[] { new TeacherInput { LastName = "Bach", ShortName = "Ba" } }, ct)))
+                {
+                    Method = "POST",
+                    Body =
+                        """
+                        {"teachers":[{"lastName":"Bach","shortName":"Ba"}]}
+                        """
+                },
+            new("teachers update", "v2/teachers",
+                """
+                {"teachers":[{"id":1,"dateLastModified":"2025-08-01T00:00:00Z","lastName":"Bach","shortName":"Ba","externKey":"T1","nationalId":"N1","forename":"Anna","title":"Dr.","personnelNumber":"P","text":"t","birthDate":"1980-03-15","gender":"inter","entryDate":"2020-09-01","exitDate":"2028-07-31","relevantForAccounting":true,"otherActivitiesPercentage":10,"active":true,"targetHoursPerWeek":[{"hours":22.5,"from":"2025-09-01","to":"2026-07-31"}],"room":{"id":2,"externKey":"e2","shortName":"s2","longName":"l2"},"departments":[{"id":3,"externKey":"e3","shortName":"s3","longName":"l3"}],"teachingQualifications":[{"id":4,"externKey":"e4","shortName":"s4","longName":"l4"}],"teacherStatus":[{"id":5,"externKey":"e5","shortName":"s5","longName":"l5","from":"2025-09-01","to":"2026-07-31"}],"address":{"street":"S","city":"C","postCode":"1","country":"DE","email":"a@example.com","phone":"2","mobile":"3","fax":"4"},"user":{"id":9,"dateLastModified":"2025-08-01T00:00:00Z","name":"bach","externKey":"u9","languageCode":"de","email":"b@example.com","office365Id":"o","enabled":false,"externUuid":"uuid-9"}}]}
+                """,
+                (c, ct) => Box(c.Teachers.UpdateAsync(new[] { new TeacherInput { LastName = "Bach", ShortName = "Ba", NationalId = "N" } }, ct)))
+                {
+                    Method = "PUT",
+                    Body =
+                        """
+                        {"teachers":[{"lastName":"Bach","shortName":"Ba","nationalId":"N"}]}
+                        """
+                },
+            new("teachers national ids", "v2/teachers",
+                """
+                true
+                """,
+                (c, ct) => Box(c.Teachers.SetNationalIdsAsync(new Dictionary<long, string> { [1] = "N", [2] = null }, ct)))
+                {
+                    Method = "PATCH",
+                    Body =
+                        """
+                        {"teachers":[{"id":1,"nationalId":"N"},{"id":2,"nationalId":""}]}
+                        """
+                },
+            new("legalGuardians", "v1/legal-guardians?limit=100&offset=0",
+                """
+                {"legalGuardians":[{"id":1,"dateLastModified":"2025-08-01T00:00:00Z","lastName":"Bach","shortName":"BachP","externKey":"G1","nationalId":"N1","forename":"Anna","degree":"d","grade":"g","postgrade":"p","students":[{"id":7,"externKey":"e","shortName":"s","nationalId":"n","longName":"l"}],"address":{"street":"S","city":"C","postCode":"1","country":"DE","email":"a@example.com","phone":"2","mobile":"3","fax":"4"},"user":{"id":9,"dateLastModified":"2025-08-01T00:00:00Z","name":"bach","externKey":"u9","languageCode":"de","email":"b@example.com","office365Id":"o","enabled":false,"externUuid":"uuid-9"}}]}
+                """,
+                (c, ct) => Box(c.LegalGuardians.GetAllAsync(ct: ct))),
+            new("legalGuardians single", "v1/legal-guardians/a%2F1",
+                """
+                {"id":1,"dateLastModified":"2025-08-01T00:00:00Z","lastName":"Bach","shortName":"BachP","externKey":"G1","nationalId":"N1","forename":"Anna","degree":"d","grade":"g","postgrade":"p","students":[{"id":7,"externKey":"e","shortName":"s","nationalId":"n","longName":"l"}],"address":{"street":"S","city":"C","postCode":"1","country":"DE","email":"a@example.com","phone":"2","mobile":"3","fax":"4"},"user":{"id":9,"dateLastModified":"2025-08-01T00:00:00Z","name":"bach","externKey":"u9","languageCode":"de","email":"b@example.com","office365Id":"o","enabled":false,"externUuid":"uuid-9"}}
+                """,
+                (c, ct) => Box(c.LegalGuardians.GetAsync("a/1", ct))),
+            new("legalGuardians create", "v1/legal-guardians",
+                """
+                {"legalGuardians":[{"id":1,"dateLastModified":"2025-08-01T00:00:00Z","lastName":"Bach","shortName":"BachP","externKey":"G1","nationalId":"N1","forename":"Anna","degree":"d","grade":"g","postgrade":"p","students":[{"id":7,"externKey":"e","shortName":"s","nationalId":"n","longName":"l"}],"address":{"street":"S","city":"C","postCode":"1","country":"DE","email":"a@example.com","phone":"2","mobile":"3","fax":"4"},"user":{"id":9,"dateLastModified":"2025-08-01T00:00:00Z","name":"bach","externKey":"u9","languageCode":"de","email":"b@example.com","office365Id":"o","enabled":false,"externUuid":"uuid-9"}}]}
+                """,
+                (c, ct) => Box(c.LegalGuardians.CreateAsync(new[] { new LegalGuardianInput { LastName = "Bach", Students = new[] { new GuardianStudentInput { NationalId = "N" } } } }, ct)))
+                {
+                    Method = "POST",
+                    Body =
+                        """
+                        {"legalGuardians":[{"lastName":"Bach","students":[{"nationalId":"N"}]}]}
+                        """
+                },
+            new("legalGuardians update", "v1/legal-guardians",
+                """
+                {"legalGuardians":[{"id":1,"dateLastModified":"2025-08-01T00:00:00Z","lastName":"Bach","shortName":"BachP","externKey":"G1","nationalId":"N1","forename":"Anna","degree":"d","grade":"g","postgrade":"p","students":[{"id":7,"externKey":"e","shortName":"s","nationalId":"n","longName":"l"}],"address":{"street":"S","city":"C","postCode":"1","country":"DE","email":"a@example.com","phone":"2","mobile":"3","fax":"4"},"user":{"id":9,"dateLastModified":"2025-08-01T00:00:00Z","name":"bach","externKey":"u9","languageCode":"de","email":"b@example.com","office365Id":"o","enabled":false,"externUuid":"uuid-9"}}]}
+                """,
+                (c, ct) => Box(c.LegalGuardians.UpdateAsync(new[] { new LegalGuardianInput { ExternKey = "G", LastName = "Bach", Students = Array.Empty<GuardianStudentInput>() } }, ct)))
+                {
+                    Method = "PUT",
+                    Body =
+                        """
+                        {"legalGuardians":[{"lastName":"Bach","students":[],"externKey":"G"}]}
+                        """
+                },
+            new("legalGuardians national ids", "v1/legal-guardians",
+                """
+                true
+                """,
+                (c, ct) => Box(c.LegalGuardians.SetNationalIdsAsync(new Dictionary<long, string> { [1] = "N", [2] = null }, ct)))
+                {
+                    Method = "PATCH",
+                    Body =
+                        """
+                        {"legalGuardians":[{"id":1,"nationalId":"N"},{"id":2,"nationalId":""}]}
+                        """
+                },
+            new("classes", "v2/classes?limit=100&offset=0",
+                """
+                {"classes":[{"id":1,"dateLastModified":"2025-08-01T00:00:00Z","shortName":"1A","schoolyearId":20,"externKey":"C1","longName":"Class 1A","alternateName":"A","nameWinterSemester":"W","nameSummerSemester":"S","from":"2025-09-01","to":"2026-07-31","active":true,"text":"t","classLevel":1,"numberOfMaleStudents":12,"numberOfFemaleStudents":13,"absenceCheck":true,"teachingContent":true,"department":{"id":2,"externKey":"e2","shortName":"s2","longName":"l2"},"room":{"id":3,"externKey":"e3","shortName":"s3","longName":"l3"},"classTeachers":[{"id":4,"externKey":"e","shortName":"s","surname":"Bach","firstname":"Anna"}]}]}
+                """,
+                (c, ct) => Box(c.Classes.GetAllAsync(ct: ct))),
+            new("classes single", "v2/classes/a%2F1",
+                """
+                {"id":1,"dateLastModified":"2025-08-01T00:00:00Z","shortName":"1A","schoolyearId":20,"externKey":"C1","longName":"Class 1A","alternateName":"A","nameWinterSemester":"W","nameSummerSemester":"S","from":"2025-09-01","to":"2026-07-31","active":true,"text":"t","classLevel":1,"numberOfMaleStudents":12,"numberOfFemaleStudents":13,"absenceCheck":true,"teachingContent":true,"department":{"id":2,"externKey":"e2","shortName":"s2","longName":"l2"},"room":{"id":3,"externKey":"e3","shortName":"s3","longName":"l3"},"classTeachers":[{"id":4,"externKey":"e","shortName":"s","surname":"Bach","firstname":"Anna"}]}
+                """,
+                (c, ct) => Box(c.Classes.GetAsync("a/1", ct))),
+            new("classes create", "v2/classes",
+                """
+                {"classes":[{"id":1,"dateLastModified":"2025-08-01T00:00:00Z","shortName":"1A","schoolyearId":20,"externKey":"C1","longName":"Class 1A","alternateName":"A","nameWinterSemester":"W","nameSummerSemester":"S","from":"2025-09-01","to":"2026-07-31","active":true,"text":"t","classLevel":1,"numberOfMaleStudents":12,"numberOfFemaleStudents":13,"absenceCheck":true,"teachingContent":true,"department":{"id":2,"externKey":"e2","shortName":"s2","longName":"l2"},"room":{"id":3,"externKey":"e3","shortName":"s3","longName":"l3"},"classTeachers":[{"id":4,"externKey":"e","shortName":"s","surname":"Bach","firstname":"Anna"}]}]}
+                """,
+                (c, ct) => Box(c.Classes.CreateAsync(new[] { new SchoolClassInput { ShortName = "1A", Schoolyear = new() { ReferenceDate = new DateOnly(2025, 9, 1) } } }, ct)))
+                {
+                    Method = "POST",
+                    Body =
+                        """
+                        {"classes":[{"shortName":"1A","schoolyear":{"referenceDate":"2025-09-01"}}]}
+                        """
+                },
+            new("classes update", "v2/classes",
+                """
+                {"classes":[{"id":1,"dateLastModified":"2025-08-01T00:00:00Z","shortName":"1A","schoolyearId":20,"externKey":"C1","longName":"Class 1A","alternateName":"A","nameWinterSemester":"W","nameSummerSemester":"S","from":"2025-09-01","to":"2026-07-31","active":true,"text":"t","classLevel":1,"numberOfMaleStudents":12,"numberOfFemaleStudents":13,"absenceCheck":true,"teachingContent":true,"department":{"id":2,"externKey":"e2","shortName":"s2","longName":"l2"},"room":{"id":3,"externKey":"e3","shortName":"s3","longName":"l3"},"classTeachers":[{"id":4,"externKey":"e","shortName":"s","surname":"Bach","firstname":"Anna"}]}]}
+                """,
+                (c, ct) => Box(c.Classes.UpdateAsync(new[] { new SchoolClassInput { ShortName = "1A", Schoolyear = new() { Id = 2 } } }, ct)))
+                {
+                    Method = "PUT",
+                    Body =
+                        """
+                        {"classes":[{"shortName":"1A","schoolyear":{"id":2}}]}
+                        """
+                },
+            new("users", "v1/users?limit=100&offset=0",
+                """
+                {"users":[{"externUuid":"uuid-1","externKey":"U1","name":"bach","dateLastModified":"2026-01-13T11:12:20.851Z","enabled":true,"accountLocked":true,"role":"legal_guardian","person":{"id":2,"externKey":"e","shortname":"s","fullname":"Anna Bach"},"userGroup":{"id":3,"name":"Parents"},"department":{"id":4,"externKey":"e","shortname":"s","longname":"l"},"languageCode":"deAT","email":"a@example.com","office365Id":"o"}]}
+                """,
+                (c, ct) => Box(c.Users.GetAllAsync(ct: ct))),
+            new("users single", "v1/users/a%2F1",
+                """
+                {"externUuid":"uuid-1","externKey":"U1","name":"bach","dateLastModified":"2026-01-13T11:12:20.851Z","enabled":true,"accountLocked":true,"role":"legal_guardian","person":{"id":2,"externKey":"e","shortname":"s","fullname":"Anna Bach"},"userGroup":{"id":3,"name":"Parents"},"department":{"id":4,"externKey":"e","shortname":"s","longname":"l"},"languageCode":"deAT","email":"a@example.com","office365Id":"o"}
+                """,
+                (c, ct) => Box(c.Users.GetAsync("a/1", ct))),
+            new("users create", "v1/users",
+                """
+                {"users":[{"externUuid":"uuid-1","externKey":"U1","name":"bach","dateLastModified":"2026-01-13T11:12:20.851Z","enabled":true,"accountLocked":true,"role":"legal_guardian","person":{"id":2,"externKey":"e","shortname":"s","fullname":"Anna Bach"},"userGroup":{"id":3,"name":"Parents"},"department":{"id":4,"externKey":"e","shortname":"s","longname":"l"},"languageCode":"deAT","email":"a@example.com","office365Id":"o"}]}
+                """,
+                (c, ct) => Box(c.Users.CreateAsync(new[] { new UserInput { Name = "bach", Role = EUserRole.ApprenticeRepresentative, LanguageCode = "de" } }, ct)))
+                {
+                    Method = "POST",
+                    Body =
+                        """
+                        {"users":[{"name":"bach","role":"apprentice_representative","languageCode":"de"}]}
+                        """
+                },
+            new("users update", "v1/users",
+                """
+                {"users":[{"externUuid":"uuid-1","externKey":"U1","name":"bach","dateLastModified":"2026-01-13T11:12:20.851Z","enabled":true,"accountLocked":true,"role":"legal_guardian","person":{"id":2,"externKey":"e","shortname":"s","fullname":"Anna Bach"},"userGroup":{"id":3,"name":"Parents"},"department":{"id":4,"externKey":"e","shortname":"s","longname":"l"},"languageCode":"deAT","email":"a@example.com","office365Id":"o"}]}
+                """,
+                (c, ct) => Box(c.Users.UpdateAsync(new[] { new UserInput { ExternUuid = "u", Name = "bach", Role = EUserRole.Admin, LanguageCode = "de" } }, ct)))
+                {
+                    Method = "PUT",
+                    Body =
+                        """
+                        {"users":[{"externUuid":"u","name":"bach","role":"admin","languageCode":"de"}]}
+                        """
+                },
             new("rooms", "v1/rooms?limit=100&offset=0",
                 """
                 {"rooms":[{"id":1,"externKey":"R1","dateLastModified":"2025-12-17T10:12:30.851Z","shortname":"R1","longName":"Room 1","alternateName":"A","active":true,"text":"t","capacity":30,"capacityForExams":15,"area":60,"bookNoLaterThan":3600,"bookingPossible":true,"reservationsOnly":true,"supervisionArea":true,"personInChargeUser":{"id":2,"externKey":"P","UUID":"8a0c","username":"bach","fullName":"Anna Bach"},"building":{"id":3,"shortName":"B","longname":"Building"},"department":{"id":4,"externKey":"e4","shortName":"s4","longName":"l4"},"roomType":{"id":5,"shortName":"T","longname":"Type"},"resources":[{"id":6,"externKey":"e6","shortName":"s6","longName":"l6"}],"roomGroups":[{"id":7,"externKey":"e7","shortName":"s7","longName":"l7"}]}]}
@@ -85,6 +303,8 @@ namespace WebUntis.Tests.Platform.Support
         };
 
         public static IEnumerable<object[]> All => Calls.Select(c => new object[] { c.Name });
+        public static IEnumerable<object[]> Reading => Calls.Where(c => !c.IsWriting).Select(c => new object[] { c.Name });
+        public static IEnumerable<object[]> Writing => Calls.Where(c => c.IsWriting).Select(c => new object[] { c.Name });
         public static PlatformCall Find(string name) => Calls.Single(c => c.Name == name);
     }
 }

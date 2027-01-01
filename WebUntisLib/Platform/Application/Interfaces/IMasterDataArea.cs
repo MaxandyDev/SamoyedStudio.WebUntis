@@ -19,9 +19,9 @@ namespace WebUntis.Platform.Application.Interfaces
         Task<List<TEntity>> GetPageAsync(ListQuery query, CancellationToken ct = default);
 
         /// <summary>Returns one entry. An unknown id results in an exception with HTTP status 404.</summary>
-        /// <param name="externKey">External id of the entry.</param>
+        /// <param name="id">External id of the entry. For users this is the ExternUuid.</param>
         /// <param name="ct">Cancels the request.</param>
         /// <returns>The entry.</returns>
-        Task<TEntity> GetAsync(string externKey, CancellationToken ct = default);
+        Task<TEntity> GetAsync(string id, CancellationToken ct = default);
     }
 }

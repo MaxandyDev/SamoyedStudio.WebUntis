@@ -1,11 +1,16 @@
 using WebUntis.Common.Application.Clients;
 using WebUntis.Common.Application.Configuration;
 using WebUntis.Common.Application.Interfaces;
+using WebUntis.Common.Application.Requests;
 using WebUntis.Common.Domain.Connection;
 using WebUntis.Platform.Application.Areas;
+using WebUntis.Platform.Application.Inputs;
 using WebUntis.Platform.Application.Interfaces;
+using WebUntis.Platform.Domain.Entities.Classes;
+using WebUntis.Platform.Domain.Entities.LegalGuardians;
 using WebUntis.Platform.Domain.Entities.Rooms;
 using WebUntis.Platform.Domain.Entities.Subjects;
+using WebUntis.Platform.Domain.Entities.Teachers;
 
 namespace WebUntis.Platform
 {
@@ -21,6 +26,21 @@ namespace WebUntis.Platform
     /// </example>
     public sealed class PlatformClient : ApiClientBase, IPlatformClient
     {
+        /// <inheritdoc/>
+        public IStudentArea Students { get; }
+
+        /// <inheritdoc/>
+        public IPersonArea<Teacher, TeacherInput> Teachers { get; }
+
+        /// <inheritdoc/>
+        public IPersonArea<LegalGuardian, LegalGuardianInput> LegalGuardians { get; }
+
+        /// <inheritdoc/>
+        public IEditableArea<SchoolClass, SchoolClassInput> Classes { get; }
+
+        /// <inheritdoc/>
+        public IUserArea Users { get; }
+
         /// <inheritdoc/>
         public IMasterDataArea<Room> Rooms { get; }
 
@@ -50,8 +70,19 @@ namespace WebUntis.Platform
         public PlatformClient(WebUntisEnvironment environment, ApiCredentials credentials, ApiClientOptions? options = null, ILogger? logger = null)
             : base(environment, credentials, options, logger)
         {
-            Rooms = new MasterDataArea<Room>(Executor, Rest, PlatformPath.V1("rooms"), "rooms", room => room.Id);
-            Subjects = new MasterDataArea<Subject>(Executor, Rest, PlatformPath.V1("subjects"), "subjects", subject => subject.Id);
+            Students = new StudentArea(Executor, Rest);
+            Teachers = new PersonArea<Teacher, TeacherInput>(Executor, Rest, PlatformPath.V2("teachers"), "teachers", t => ApiFormat.Number(t.Id),
+                new EditRules<TeacherInput>(t => t.Id != null,
+                    t => t.Id != null || !string.IsNullOrWhiteSpace(t.ExternKey) || !string.IsNullOrWhiteSpace(t.NationalId), "Id, ExternKey, NationalId"));
+            LegalGuardians = new PersonArea<LegalGuardian, LegalGuardianInput>(Executor, Rest, PlatformPath.V1("legal-guardians"), "legalGuardians", g => ApiFormat.Number(g.Id),
+                new EditRules<LegalGuardianInput>(g => g.Id != null,
+                    g => g.Id != null || !string.IsNullOrWhiteSpace(g.ExternKey) || !string.IsNullOrWhiteSpace(g.NationalId), "Id, ExternKey, NationalId"));
+            Classes = new EditableArea<SchoolClass, SchoolClassInput>(Executor, Rest, PlatformPath.V2("classes"), "classes", c => ApiFormat.Number(c.Id),
+                new EditRules<SchoolClassInput>(c => c.Id != null,
+                    c => c.Id != null || !string.IsNullOrWhiteSpace(c.ExternKey) || !string.IsNullOrWhiteSpace(c.ShortName), "Id, ExternKey, ShortName"));
+            Users = new UserArea(Executor, Rest);
+            Rooms = new MasterDataArea<Room>(Executor, Rest, PlatformPath.V1("rooms"), "rooms", room => ApiFormat.Number(room.Id));
+            Subjects = new MasterDataArea<Subject>(Executor, Rest, PlatformPath.V1("subjects"), "subjects", subject => ApiFormat.Number(subject.Id));
             Timetable = new TimetableArea(Executor, Rest);
             Exams = new ExamArea(Executor, Rest);
             Lessons = new LessonArea(Executor, Rest);
