@@ -1,7 +1,5 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Text;
-using System.Text.Json;
 using WebUntis.Common.Application.Interfaces;
 using WebUntis.Common.Application.Requests;
 using WebUntis.Common.Domain.Connection;
@@ -74,12 +72,7 @@ namespace WebUntis.Common.Infrastructure.Rest
             message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             message.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
-            if (request.Body != null)
-            {
-                string json = JsonSerializer.Serialize(request.Body, request.Body.GetType(), RestJson.Options);
-                message.Content = new StringContent(json, Encoding.UTF8, "application/json");
-            }
-
+            message.Content = RequestContent.Create(request.Body);
             return message;
         }
     }

@@ -24,6 +24,91 @@ namespace WebUntis.Tests.Platform.Support
 
         private static readonly PlatformCall[] Calls =
         {
+            new("teacher absences", "v1/teacher-absence",
+                """
+                {"absences":[{"id":1,"externKey":"A","dateLastModified":"2026-02-01T00:00:00Z","start":"2026-02-21T08:00:00","end":"2026-02-22T12:00:00","teacherId":2,"reasonId":3,"deleted":true,"note":"n"}]}
+                """,
+                (c, ct) => Box(c.TeacherAbsences.GetAllAsync(ct: ct))),
+            new("teacher absence", "v1/teacher-absence/42",
+                """
+                {"id":1,"externKey":"A","dateLastModified":"2026-02-01T00:00:00Z","start":"2026-02-21T08:00:00","end":"2026-02-22T12:00:00","teacherId":2,"reasonId":3,"deleted":true,"note":"n"}
+                """,
+                (c, ct) => Box(c.TeacherAbsences.GetAsync(42, ct))),
+            new("teacher absence create", "v1/teacher-absence",
+                """
+                {"id":1,"externKey":"A","dateLastModified":"2026-02-01T00:00:00Z","start":"2026-02-21T08:00:00","end":"2026-02-22T12:00:00","teacherId":2,"reasonId":3,"deleted":true,"note":"n"}
+                """,
+                (c, ct) => Box(c.TeacherAbsences.CreateAsync(2, new TeacherAbsenceInput { Start = new DateTime(2026, 2, 21, 8, 0, 0), End = new DateTime(2026, 2, 22, 12, 0, 0) }, ct)))
+                {
+                    Method = "POST",
+                    Body =
+                        """
+                        {"teacherId":2,"start":"2026-02-21T08:00:00","end":"2026-02-22T12:00:00"}
+                        """
+                },
+            new("teacher absence update", "v1/teacher-absence/42",
+                """
+                {"id":1,"externKey":"A","dateLastModified":"2026-02-01T00:00:00Z","start":"2026-02-21T08:00:00","end":"2026-02-22T12:00:00","teacherId":2,"reasonId":3,"deleted":true,"note":"n"}
+                """,
+                (c, ct) => Box(c.TeacherAbsences.UpdateAsync(42, new TeacherAbsenceInput { Start = new DateTime(2026, 2, 21, 8, 0, 0), End = new DateTime(2026, 2, 22, 12, 0, 0), ReasonId = 3, Note = "n" }, ct)))
+                {
+                    Method = "PUT",
+                    Body =
+                        """
+                        {"start":"2026-02-21T08:00:00","end":"2026-02-22T12:00:00","reasonId":3,"note":"n"}
+                        """
+                },
+            new("teacher absence delete", "v1/teacher-absence/42",
+                """
+                {"id":1,"externKey":"A","dateLastModified":"2026-02-01T00:00:00Z","start":"2026-02-21T08:00:00","end":"2026-02-22T12:00:00","teacherId":2,"reasonId":3,"deleted":true,"note":"n"}
+                """,
+                (c, ct) => Box(c.TeacherAbsences.DeleteAsync(42, ct))) { Method = "DELETE" },
+            new("events", "v1/timetable/events",
+                """
+                true
+                """,
+                (c, ct) => Box(c.CalendarEvents.ApplyAsync(new CalendarEventChanges { Delete = new[] { "e1" } }, ct)))
+                {
+                    Method = "POST",
+                    Body =
+                        """
+                        {"events_delete":["e1"]}
+                        """
+                },
+            new("events delete all", "v1/timetable/events",
+                """
+                true
+                """,
+                (c, ct) => Box(c.CalendarEvents.DeleteAllAsync(ct))) { Method = "DELETE" },
+            new("message", "v1/messages",
+                """
+                {"data":{"numberOfRecipients":5},"error":{"message":"Validation Failed","details":["a","b"]}}
+                """,
+                (c, ct) => Box(c.Messages.SendAsync(new MessageInput { Subject = "s", RecipientUserUuids = new[] { "u1" } }, ct))) { Method = "POST" },
+            new("notification", "v1/notifications",
+                """
+                {"externalId":"n1","correlationId":"c1","status":"PARTIALLY_ACCEPTED","recipientFailures":[{"userUuid":"u2","reason":"NOT_ACTIVE"}],"acceptedAt":"2026-10-22T15:34:25.951Z"}
+                """,
+                (c, ct) => Box(c.Notifications.SendAsync(new NotificationInput { ExternalId = "n1", Category = "news", Subject = "s", Body = "b", RecipientUserUuids = new[] { "u1", "u2", "U1" } }, ct)))
+                {
+                    Method = "POST",
+                    Body =
+                        """
+                        {"externalId":"n1","category":"news","subject":"s","body":"b","recipientUserUuids":["u1","u2"]}
+                        """
+                },
+            new("emergency notification", "v1/emergency-notifications",
+                """
+                {"externalId":"n1","correlationId":"c1","status":"PARTIALLY_ACCEPTED","recipientFailures":[{"userUuid":"u2","reason":"NOT_ACTIVE"}],"acceptedAt":"2026-10-22T15:34:25.951Z"}
+                """,
+                (c, ct) => Box(c.Notifications.SendEmergencyAsync(new NotificationInput { ExternalId = "n1", Category = "news", Subject = "s", Body = "b", RecipientUserUuids = new[] { "u1", "u2", "U1" } }, ct)))
+                {
+                    Method = "POST",
+                    Body =
+                        """
+                        {"externalId":"n1","category":"news","subject":"s","body":"b","recipientUserUuids":["u1","u2"]}
+                        """
+                },
             new("students", "v3/students?limit=100&offset=0",
                 """
                 {"students":[{"id":1,"dateLastModified":"2025-08-01T00:00:00Z","lastName":"Bach","shortName":"BachA","externKey":"S1","nationalId":"N1","catalogNumber":3,"attestationRequirement":true,"attestationRequirementSince":"2025-09-02","compulsorySchooling":true,"adult":false,"active":true,"forename":"Anna","gender":"female","birthDate":"2010-03-15","entryDate":"2020-09-01","exitDate":"2028-07-31","text":"t","classAssignments":[{"classId":5,"classExternKey":"K","className":"1A","startDate":"2025-09-01","endDate":"2026-07-31"}],"classAssignment":{"classId":5,"startDate":"2025-09-01"},"address":{"street":"S","city":"C","postCode":"1","country":"DE","email":"a@example.com","phone":"2","mobile":"3","fax":"4"},"user":{"id":9,"dateLastModified":"2025-08-01T00:00:00Z","name":"bach","externKey":"u9","languageCode":"de","email":"b@example.com","office365Id":"o","enabled":false,"externUuid":"uuid-9"},"studentAttributes":{"Own Key":"v"}}]}
@@ -305,6 +390,7 @@ namespace WebUntis.Tests.Platform.Support
         public static IEnumerable<object[]> All => Calls.Select(c => new object[] { c.Name });
         public static IEnumerable<object[]> Reading => Calls.Where(c => !c.IsWriting).Select(c => new object[] { c.Name });
         public static IEnumerable<object[]> Writing => Calls.Where(c => c.IsWriting).Select(c => new object[] { c.Name });
+        public static IEnumerable<object[]> WithJsonBody => Calls.Where(c => c.Body != null).Select(c => new object[] { c.Name });
         public static PlatformCall Find(string name) => Calls.Single(c => c.Name == name);
     }
 }

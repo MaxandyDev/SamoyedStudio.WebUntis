@@ -4,7 +4,7 @@ using WebUntis.Common.Domain.Exceptions;
 namespace WebUntis.Common.Infrastructure.Rest
 {
     /// <summary>
-    /// Translates error responses. The APIs use four different formats; unknown content results in a
+    /// Translates error responses. The APIs use five different formats; unknown content results in a
     /// plain <see cref="WebUntisHttpException"/>.
     /// </summary>
     internal static class ApiErrorReader
@@ -22,6 +22,7 @@ namespace WebUntis.Common.Infrastructure.Rest
                     JsonValueKind.Object when root.TryGetProperty("errorCode", out _) => ReadPlatform(name, reply, root),
                     JsonValueKind.Object when root.TryGetProperty("title", out _) => ReadProblem(name, reply, root),
                     JsonValueKind.Object when root.TryGetProperty("error", out JsonElement error) => ReadMessaging(name, reply, error),
+                    JsonValueKind.Object when root.TryGetProperty("recipientFailures", out JsonElement failures) => ReadNotification(name, reply, root, failures),
                     _ => null
                 };
 
@@ -69,6 +70,20 @@ namespace WebUntis.Common.Infrastructure.Rest
             string details = string.Join("; ", Texts(error, "details"));
             return new WebUntisApiException(name, reply.Status, reply.Reason, reply.Body,
                 details.Length == 0 ? message : $"{message}: {details}");
+        }
+
+        private static WebUntisApiException ReadNotification(string name, HttpReply reply, JsonElement root, JsonElement failures)
+        {
+            // The ids of the recipients are left out of the message. They are part of ResponseBody.
+            IEnumerable<string> reasons = failures.ValueKind != JsonValueKind.Array
+                ? Array.Empty<string>()
+                : failures.EnumerateArray()
+                    .Where(f => f.ValueKind == JsonValueKind.Object)
+                    .GroupBy(f => Text(f, "reason") ?? "?")
+                    .Select(g => $"{g.Count()} x {g.Key}");
+
+            return new WebUntisApiException(name, reply.Status, reply.Reason, reply.Body,
+                $"No recipient could be reached ({string.Join(", ", reasons)})", Text(root, "status"));
         }
 
         private static WebUntisApiException? ReadOneRoster(string name, HttpReply reply, JsonElement root)

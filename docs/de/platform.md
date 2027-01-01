@@ -2,12 +2,11 @@
 
 [English](../en/platform.md)
 
-`PlatformClient` bietet Zugriff auf Stammdaten, Stundenpläne, Prüfungen, Unterrichte und Abwesenheiten über die
-[Platform-APIs von Untis](https://developer.untis.com/api-reference/webuntis-apis/).
+`PlatformClient` bietet Zugriff auf Stammdaten, Stundenpläne, Prüfungen, Unterrichte, Abwesenheiten, Veranstaltungen
+und Nachrichten über die [Platform-APIs von Untis](https://developer.untis.com/api-reference/webuntis-apis/).
 
-> Dieser Client gehört zu Version 2.0, die noch in Entwicklung ist. Bisher enthält er die unten aufgeführten Methoden. Das
-> Schreiben von Abwesenheiten, Veranstaltungen und Nachrichten folgt. Er ist mit simulierten Antworten getestet, aber noch nicht
-> mit einem echten Server.
+> Dieser Client gehört zu Version 2.0, die noch in Entwicklung ist. Er deckt alle 47 aktuellen Endpunkte
+> der Platform-APIs ab. Er ist mit simulierten Antworten getestet, aber noch nicht mit einem echten Server.
 
 Er verwendet dieselben [Zugangsdaten und Umgebungen](oneroster.md#zugangsdaten) wie der OneRoster-Client.
 
@@ -42,7 +41,10 @@ Erzeuge den Client einmal und verwende ihn mehrfach. Zugriffstoken werden automa
 | `Exams` | `GetAllAsync`, `GetTypesAsync` |
 | `Lessons` | `GetAllAsync` |
 | `StudentAbsences` | `GetAsync`, `GetReportByStudentAsync`, `GetReportByClassAsync`, `GetLessonReportAsync` |
-| `TeacherAbsences` | `GetReasonsAsync` |
+| `TeacherAbsences` | `GetAllAsync`, `GetAsync`, `CreateAsync`, `UpdateAsync`, `DeleteAsync`, `GetReasonsAsync` |
+| `CalendarEvents` | `ApplyAsync`, `DeleteAllAsync` |
+| `Messages` | `SendAsync` |
+| `Notifications` | `SendAsync`, `SendEmergencyAsync` |
 
 „Lesen“ steht für `GetAllAsync`, `GetPageAsync` und `GetAsync`, „anlegen“ für `CreateAsync` und „ändern“ für `UpdateAsync`.
 Stammdaten löschen kann die API nicht.
@@ -174,7 +176,7 @@ foreach (var lesson in await platform.Lessons.GetAllAsync(start: new DateOnly(20
 
 `Lessons` enthält im Gegensatz zu OneRoster auch Schüler ohne Benutzerkonto.
 
-## Abwesenheiten
+## Abwesenheiten von Schülern
 
 ```csharp
 var start = new DateTime(2026, 9, 1);
@@ -190,11 +192,99 @@ var absences = await platform.StudentAbsences.GetAsync([1, 2, 3], start, end);
 
 // Fehlzeiten im Verhältnis zu den Stunden jedes Unterrichts
 var lessons = await platform.StudentAbsences.GetLessonReportAsync(studentId: 1);
-
-var reasons = await platform.TeacherAbsences.GetReasonsAsync();
 ```
 
 Nutzt die Schule das Klassenbuch nicht, führen diese Aufrufe zum HTTP-Status 404.
+
+## Abwesenheiten von Lehrern
+
+```csharp
+using WebUntis.Platform.Application.Inputs;
+using WebUntis.Platform.Application.Queries;
+
+var created = await platform.TeacherAbsences.CreateAsync(teacherId: 42, new TeacherAbsenceInput
+{
+    Start = new DateTime(2026, 9, 7, 8, 0, 0),
+    End = new DateTime(2026, 9, 8, 16, 0, 0),
+    Note = "Fortbildung"
+});
+
+// Ändern: alle Werte übernehmen, einen davon ändern
+await platform.TeacherAbsences.UpdateAsync(created.Id,
+    TeacherAbsenceInput.FromExisting(created) with { End = new DateTime(2026, 9, 9, 16, 0, 0) });
+
+await platform.TeacherAbsences.DeleteAsync(created.Id);
+
+var absences = await platform.TeacherAbsences.GetAllAsync(new TeacherAbsenceQuery { Start = new DateOnly(2026, 9, 1) });
+```
+
+`GetReasonsAsync` liefert die möglichen Gründe.
+
+## Veranstaltungen im Stundenplan
+
+```csharp
+using WebUntis.Platform.Application.Inputs;
+using WebUntis.Platform.Domain.Enums;
+
+await platform.CalendarEvents.ApplyAsync(new CalendarEventChanges
+{
+    Add =
+    [
+        new CalendarEventInput
+        {
+            EventId = "sports-day-2026", // ID in deiner Anwendung
+            Summary = "Sportfest",
+            Time = EventTime.Local(new DateTime(2026, 9, 18, 9, 0, 0), new DateTime(2026, 9, 18, 13, 0, 0)),
+            Audiences =
+            [
+                EventAudience.All(EEventAudience.Student),                // alle Schüler
+                EventAudience.Only(EEventAudience.Teacher, [42, 43])      // nur diese Lehrer
+            ]
+        }
+    ],
+    Delete = ["old-event"]
+});
+```
+
+- Die API nimmt nur Veranstaltungen deiner eigenen Anwendung an. Lesen kann sie diese nicht.
+- **Eine Veranstaltung für eine ganze Gruppe braucht `EventAudience.All`.** Eine leere ID-Liste wird abgelehnt, damit eine
+  Veranstaltung nicht versehentlich für alle sichtbar wird.
+- `EventTime` gibt es in drei Formen: `AllDay` (ganztägig), `Local` (Uhrzeit der Benutzer) und `Exact` (genauer Zeitpunkt).
+- `Update` ersetzt alles, was zu der ID gespeichert ist, auch die Gruppen. Sende immer die vollständige Veranstaltung.
+- `DeleteAllAsync` löscht **alle** Veranstaltungen deiner Anwendung an dieser Schule.
+
+## Nachrichten und Push-Benachrichtigungen
+
+```csharp
+using WebUntis.Platform.Application.Inputs;
+
+var result = await platform.Messages.SendAsync(new MessageInput
+{
+    Subject = "Neuer Stundenplan",
+    Content = "Der [neue Stundenplan](https://example.com) ist online.",
+    RecipientUserUuids = ["5c1732e9-6671-419a-bc95-aaaaaaaaaaaa"], // ExternUuid des Benutzers
+    Attachments = [new MessageAttachment { FileName = "plan.pdf", ContentType = "application/pdf", Content = File.ReadAllBytes("plan.pdf") }]
+});
+
+if (result.HasProblems)
+    Console.WriteLine(string.Join(Environment.NewLine, result.Error.Details));
+
+await platform.Notifications.SendAsync(new NotificationInput
+{
+    ExternalId = "news-42",
+    Category = "news.published",
+    Subject = "Neuer Stundenplan",
+    Body = "Der neue Stundenplan ist online.",
+    RecipientUserUuids = ["5c1732e9-6671-419a-bc95-aaaaaaaaaaaa"]
+});
+```
+
+- **Diese Methoden erreichen echte Menschen.** Teste sie in der Testumgebung.
+- Nachrichten unterstützen Markdown. Als Absender erscheint deine Anwendung.
+- Sind nur einige Empfänger gültig, gelingt der Aufruf trotzdem. `MessageResult.HasProblems` und
+  `NotificationResult.RecipientFailures` zeigen, wer nicht erreicht wurde. Gibt es keinen gültigen Empfänger, schlägt er fehl.
+- Eine Push-Benachrichtigung kann bis zu 5000 Empfänger haben. Teile größere Gruppen auf und verwende dieselbe `CorrelationId`.
+- `SendEmergencyAsync` sendet eine Notfallmeldung mit hoher Priorität, z. B. für eine Evakuierung. Sie braucht ein eigenes Recht.
 
 ## Zeitzonen
 

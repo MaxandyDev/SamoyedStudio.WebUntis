@@ -16,8 +16,8 @@ Prüfungen, Klassenbucheinträge, Abwesenheiten und Stammdaten als typisierte C#
 
 > **Version 2.0 ist in Entwicklung.** Dieser Stand enthält bereits die neue Struktur, in der die JSON-RPC-API eine von
 > mehreren APIs ist, und den neuen [OneRoster-Client](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/de/oneroster.md).
-> Der [Platform-Client](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/de/platform.md) kann bereits Stammdaten verwalten und
-> Stundenpläne, Prüfungen und Abwesenheiten lesen. Weiteres folgt. Die veröffentlichte Version 1.0.0 enthält nur die
+> Der [Platform-Client](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/de/platform.md) umfasst Stammdaten, Stundenpläne,
+> Prüfungen, Abwesenheiten, Veranstaltungen und Nachrichten. Die veröffentlichte Version 1.0.0 enthält nur die
 > JSON-RPC-API, ihre Dokumentation steht unter [Tag v1.0.0](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/tree/v1.0.0).
 
 ## Funktionen
