@@ -5,10 +5,10 @@
 Alle Beispiele setzen einen angemeldeten `client` wie in [Erste Schritte](erste-schritte.md) und diese Namespaces voraus:
 
 ```csharp
-using WebUntis.Application.Client;
-using WebUntis.Application.Commands;
-using WebUntis.Domain.Entities;
-using WebUntis.Domain.Enums;
+using WebUntis.JsonRpc;
+using WebUntis.JsonRpc.Application.Commands;
+using WebUntis.JsonRpc.Domain.Entities;
+using WebUntis.JsonRpc.Domain.Enums;
 ```
 
 Datumswerte übergibst du als Zahl im Format `JJJJMMTT`, z. B. `20250113` für den 13.01.2025. Ergebnisse enthalten `DateTime` und `TimeSpan`.

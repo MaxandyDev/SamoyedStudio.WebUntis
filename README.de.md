@@ -14,6 +14,10 @@ Prüfungen, Klassenbucheinträge, Abwesenheiten und Stammdaten als typisierte C#
 > wie sie in der API-Dokumentation vom 28.02.2020 beschrieben ist. Ob du sie nutzen kannst, hängt vom Server deiner Schule und
 > den Rechten deines Benutzerkontos ab. Konten mit Zwei-Faktor-Anmeldung (2FA) können diese API nicht nutzen.
 
+> **Version 2.0 ist in Entwicklung.** Dieser Stand enthält bereits die neue Struktur, in der die JSON-RPC-API eine von
+> mehreren APIs ist. OneRoster und die Platform-APIs von Untis folgen. Die veröffentlichte Version 1.0.0 enthält nur die
+> JSON-RPC-API, ihre Dokumentation steht unter [Tag v1.0.0](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/tree/v1.0.0).
+
 ## Funktionen
 
 - Alle 23 dokumentierten API-Methoden
@@ -36,9 +40,9 @@ In Visual Studio: **NuGet-Pakete verwalten** → **Durchsuchen** → nach `Maxan
 ## Schnellstart
 
 ```csharp
-using WebUntis.Application.Client;
+using WebUntis.JsonRpc;
 
-await using var client = new WebUntisClient("school.webuntis.com", "my-school");
+await using var client = new JsonRpcClient("school.webuntis.com", "my-school");
 await client.StartSessionAsync("user", "password", "MyApp");
 
 try

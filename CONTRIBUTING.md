@@ -14,9 +14,21 @@ dotnet test
 
 | Folder | Content |
 | --- | --- |
-| `WebUntisLib/Application` | Client, interfaces, request parameters, session |
-| `WebUntisLib/Domain` | Entities, enums and exceptions |
-| `WebUntisLib/Infrastructure` | HTTP transport, JSON classes, mapping, log file |
+| `WebUntisLib/Common` | Everything the APIs share: exceptions, logging, error mode |
+| `WebUntisLib/JsonRpc` | JSON-RPC API |
+
+Each of these folders has the same layers:
+
+| Layer | Content |
+| --- | --- |
+| `Domain` | Entities, enums and exceptions. Knows no other layer |
+| `Application` | Clients, interfaces, request parameters |
+| `Infrastructure` | HTTP, JSON classes, mapping, log file |
+
+The APIs must not depend on each other, only on `Common`. `TestWebUntis/Architecture` enforces these rules.
+
+| Folder | Content |
+| --- | --- |
 | `TestWebUntis` | Unit tests with a simulated server |
 
 The tests need neither a WebUntis account nor an internet connection.
@@ -24,7 +36,7 @@ The tests need neither a WebUntis account nor an internet connection.
 ## Rules
 
 - Open an issue first if you plan a larger change.
-- Cover new behavior with tests. New API methods also have to be added to `TestWebUntis/Support/ApiCalls.cs`, so that all general error cases are tested for them.
+- Cover new behavior with tests. New API methods also have to be added to `TestWebUntis/JsonRpc/Support/ApiCalls.cs`, so that all general error cases are tested for them.
 - Document public members. Missing comments fail the build.
 - Update `docs/en` and `docs/de` as well as `CHANGELOG.md` if users are affected.
 - Never commit credentials or real data of students and teachers.

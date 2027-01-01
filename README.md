@@ -14,6 +14,10 @@ class register events, absences and master data as typed C# objects.
 > as described in the API documentation of 28 February 2020. Whether you can use it depends on your school's server and
 > the rights of your user account. Accounts with two-factor authentication (2FA) cannot use this API.
 
+> **Version 2.0 is under development.** This branch already contains the new structure, in which the JSON-RPC API is one of
+> several APIs. OneRoster and the Untis Platform APIs will follow. The published version 1.0.0 covers the JSON-RPC API only;
+> its documentation is available under [tag v1.0.0](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/tree/v1.0.0).
+
 ## Features
 
 - All 23 documented API methods
@@ -36,9 +40,9 @@ In Visual Studio: **Manage NuGet Packages** → **Browse** → search for `Maxan
 ## Quick start
 
 ```csharp
-using WebUntis.Application.Client;
+using WebUntis.JsonRpc;
 
-await using var client = new WebUntisClient("school.webuntis.com", "my-school");
+await using var client = new JsonRpcClient("school.webuntis.com", "my-school");
 await client.StartSessionAsync("user", "password", "MyApp");
 
 try

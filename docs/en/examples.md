@@ -5,10 +5,10 @@
 All snippets assume a logged-in `client` as shown in [Getting started](getting-started.md) and these namespaces:
 
 ```csharp
-using WebUntis.Application.Client;
-using WebUntis.Application.Commands;
-using WebUntis.Domain.Entities;
-using WebUntis.Domain.Enums;
+using WebUntis.JsonRpc;
+using WebUntis.JsonRpc.Application.Commands;
+using WebUntis.JsonRpc.Domain.Entities;
+using WebUntis.JsonRpc.Domain.Enums;
 ```
 
 Dates are passed as numbers in the format `YYYYMMDD`, e.g. `20250113` for 13 January 2025. Results contain `DateTime` and `TimeSpan`.

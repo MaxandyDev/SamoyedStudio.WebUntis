@@ -6,9 +6,30 @@ All notable changes are documented in this file. The format is based on
 
 ## [Unreleased]
 
+Version 2.0 adds the OneRoster and Untis Platform APIs next to the JSON-RPC API.
+
+### Changed (breaking)
+
+- The library is divided into `WebUntis.JsonRpc` and `WebUntis.Common`. Namespaces have changed accordingly.
+- Renamed types:
+
+  | 1.0.0 | 2.0.0 |
+  | --- | --- |
+  | `WebUntisClient` | `JsonRpcClient` |
+  | `IClient` | `IJsonRpcClient` |
+  | `IWebUntisTransport` | `IJsonRpcTransport` |
+  | `HttpWebUntisTransport` | `HttpJsonRpcTransport` |
+  | `WebUntisRequest` | `JsonRpcRequest` |
+
+### Added
+
+- `IWebUntisClient` contains the logging settings that all clients have in common.
+- Foundation for the OneRoster and Platform APIs: environments, credentials, access tokens, paging, filters,
+  request limit and detailed errors (`WebUntisApiException`, `WebUntisAuthenticationException`).
+
 ## [1.0.0]
 
-First public release.
+First public release. Covers the JSON-RPC API only.
 
 - Client for all methods of the WebUntis JSON-RPC API: session, master data, calendar, timetables,
   substitutions, exams, class register, absences, person search and import time.

@@ -33,14 +33,14 @@ variables, so they do not end up in the source code.
 
 ```csharp
 using System.Globalization;
-using WebUntis.Application.Client;
-using WebUntis.Domain.Enums;
-using WebUntis.Domain.Exceptions;
+using WebUntis.JsonRpc;
+using WebUntis.JsonRpc.Domain.Enums;
+using WebUntis.Common.Domain.Exceptions;
 
 string user = Environment.GetEnvironmentVariable("WEBUNTIS_USER") ?? "";
 string password = Environment.GetEnvironmentVariable("WEBUNTIS_PASSWORD") ?? "";
 
-await using var client = new WebUntisClient("school.webuntis.com", "my-school");
+await using var client = new JsonRpcClient("school.webuntis.com", "my-school");
 
 try
 {
