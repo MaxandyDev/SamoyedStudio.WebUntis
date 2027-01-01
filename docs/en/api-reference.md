@@ -5,7 +5,7 @@
 Parameters and properties are described in the code; your editor shows the description when you hover over a member.
 This page gives an overview.
 
-## Methods of WebUntisClient
+## Methods of JsonRpcClient
 
 All methods accept a `CancellationToken`. The rights are assigned to your user account by the WebUntis administrator of your school.
 
@@ -93,8 +93,8 @@ Missing fields are `null` for text and nullable numbers. Lists are empty instead
 
 | Interface | Default | Purpose |
 | --- | --- | --- |
-| `IClient` | `WebUntisClient` | Dependency injection and mocking |
-| `IWebUntisTransport` | `HttpWebUntisTransport` | Sending requests |
+| `IJsonRpcClient` | `JsonRpcClient` | Dependency injection and mocking |
+| `IJsonRpcTransport` | `HttpJsonRpcTransport` | Sending requests |
 | `ISession` | `InMemorySession` | Storing the session |
 | `ILogger` | `Logger` | Receiving log entries |
 

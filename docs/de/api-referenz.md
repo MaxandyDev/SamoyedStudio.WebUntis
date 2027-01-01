@@ -5,7 +5,7 @@
 Parameter und Eigenschaften sind im Code beschrieben (auf Englisch). Dein Editor zeigt die Beschreibung an, wenn du mit der Maus darüberfährst.
 Diese Seite gibt einen Überblick.
 
-## Methoden von WebUntisClient
+## Methoden von JsonRpcClient
 
 Alle Methoden akzeptieren ein `CancellationToken`. Die Rechte vergibt die WebUntis-Administration deiner Schule an dein Benutzerkonto.
 
@@ -93,8 +93,8 @@ Fehlende Felder sind bei Texten und optionalen Zahlen `null`. Listen sind leer s
 
 | Interface | Standard | Zweck |
 | --- | --- | --- |
-| `IClient` | `WebUntisClient` | Dependency Injection und Mocking |
-| `IWebUntisTransport` | `HttpWebUntisTransport` | Senden der Anfragen |
+| `IJsonRpcClient` | `JsonRpcClient` | Dependency Injection und Mocking |
+| `IJsonRpcTransport` | `HttpJsonRpcTransport` | Senden der Anfragen |
 | `ISession` | `InMemorySession` | Speichern der Session |
 | `ILogger` | `Logger` | Empfang der Log-Einträge |
 

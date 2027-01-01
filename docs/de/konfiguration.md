@@ -12,7 +12,8 @@
 ### Exceptions
 
 ```csharp
-using WebUntis.Domain.Exceptions;
+using WebUntis.Common.Domain.Exceptions;
+using WebUntis.JsonRpc.Domain.Exceptions;
 
 try
 {
@@ -62,7 +63,7 @@ Beachte: `GetPersonIdAsync` liefert `0` sowohl für „nicht gefunden“ als auc
 Ohne `EnableLogging = true` wird nichts geloggt.
 
 ```csharp
-using WebUntis.Domain.Enums;
+using WebUntis.Common.Domain.Enums;
 
 client.ConfigureLogging(options =>
 {
@@ -90,10 +91,10 @@ client.ConfigureLogging(options =>
 
 ```csharp
 using System.Net;
-using WebUntis.Application.Client;
-using WebUntis.Application.Session;
-using WebUntis.Infrastructure.Logging;
-using WebUntis.Infrastructure.Transport;
+using WebUntis.JsonRpc;
+using WebUntis.JsonRpc.Application.Session;
+using WebUntis.Common.Infrastructure.Logging;
+using WebUntis.JsonRpc.Infrastructure.Transport;
 
 var handler = new HttpClientHandler
 {
@@ -101,8 +102,8 @@ var handler = new HttpClientHandler
     Proxy = new WebProxy("http://proxy.example.com:8080")
 };
 
-await using var client = new WebUntisClient("school.webuntis.com", "my-school",
-    new HttpWebUntisTransport(handler, timeout: TimeSpan.FromSeconds(10)),
+await using var client = new JsonRpcClient("school.webuntis.com", "my-school",
+    new HttpJsonRpcTransport(handler, timeout: TimeSpan.FromSeconds(10)),
     new InMemorySession(),
     new Logger());
 ```
@@ -111,11 +112,10 @@ await using var client = new WebUntisClient("school.webuntis.com", "my-school",
 
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
-using WebUntis.Application.Client;
-using WebUntis.Application.Interfaces;
+using WebUntis.JsonRpc;
 
 var services = new ServiceCollection();
-services.AddScoped<IClient>(_ => new WebUntisClient("school.webuntis.com", "my-school"));
+services.AddScoped<IJsonRpcClient>(_ => new JsonRpcClient("school.webuntis.com", "my-school"));
 ```
 
 ## Eigenes Logging
@@ -124,10 +124,10 @@ Implementiere `ILogger` dieser Bibliothek, um Einträge weiterzuleiten, zum Beis
 
 ```csharp
 using Microsoft.Extensions.Logging;
-using WebUntis.Application.Configuration;
-using WebUntis.Domain.Enums;
+using WebUntis.Common.Application.Configuration;
+using WebUntis.Common.Domain.Enums;
 
-public sealed class ForwardingLogger(ILogger<ForwardingLogger> target) : WebUntis.Application.Interfaces.ILogger
+public sealed class ForwardingLogger(ILogger<ForwardingLogger> target) : WebUntis.Common.Application.Interfaces.ILogger
 {
     public void Configure(LoggingOptions options) { }
 
@@ -144,7 +144,7 @@ public sealed class ForwardingLogger(ILogger<ForwardingLogger> target) : WebUnti
 
 ## Eigene Anwendung testen
 
-Verwende in deinen Klassen `IClient` und ersetze es durch einen Mock. Willst du stattdessen mit echtem JSON testen, übergib einen eigenen `HttpMessageHandler`:
+Verwende in deinen Klassen `IJsonRpcClient` und ersetze es durch einen Mock. Willst du stattdessen mit echtem JSON testen, übergib einen eigenen `HttpMessageHandler`:
 
 ```csharp
 using System.Net;
