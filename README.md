@@ -5,27 +5,33 @@
 [![NuGet](https://img.shields.io/nuget/v/Maxandy.WebUntis.JsonRpcOldApi)](https://www.nuget.org/packages/Maxandy.WebUntis.JsonRpcOldApi)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/LICENSE)
 
-Unofficial .NET client for the classic WebUntis JSON-RPC API (`jsonrpc.do`): timetables, substitutions, exams,
-class register events, absences and master data as typed C# objects.
+Unofficial .NET client for **all three APIs of WebUntis**: timetables, substitutions, exams, absences, master data, messages and more as typed C# objects.
 
 [Deutsche Version](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/README.de.md)
 
-> **Which API is this?** WebUntis also offers newer interfaces. This library covers the older JSON-RPC API,
-> as described in the API documentation of 28 February 2020. Whether you can use it depends on your school's server and
-> the rights of your user account. Accounts with two-factor authentication (2FA) cannot use this API.
+> **Version 2.0 is a beta.** The stable version 1.0.0 contains **only the JSON-RPC API** and uses other names, see its [documentation](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/tree/v1.0.0). `OneRosterClient` and `PlatformClient` are new in 2.0 and tested with simulated responses, not yet with a real server.
 
-> **Version 2.0 is under development.** This branch already contains the new structure, in which the JSON-RPC API is one of
-> several APIs, and the new [OneRoster client](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/oneroster.md).
-> The [Platform client](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/platform.md) covers master data, timetables, exams,
-> absences, events and messages. The published version 1.0.0 covers the JSON-RPC API only;
-> its documentation is available under [tag v1.0.0](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/tree/v1.0.0).
+## Which client do I need?
+
+| | `JsonRpcClient` | `OneRosterClient` | `PlatformClient` |
+| --- | --- | --- | --- |
+| **API** | Classic JSON-RPC API (`jsonrpc.do`) | OneRoster 1.1 | Untis Platform APIs |
+| **Login** | WebUntis user account | Platform application | Platform application |
+| **Access** | Read | Read | Read and write |
+| **Content** | Timetables, substitutions, exams, class register, master data | Schools, users, lessons, school years, enrollments | Master data, timetables, exams, absences, events, messages |
+| **Scope** | 23 methods | 22 endpoints | 47 endpoints |
+| **Guide** | [Getting started](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/getting-started.md) | [OneRoster](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/oneroster.md) | [Platform API](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/platform.md) |
+
+- **You have a normal WebUntis account:** use `JsonRpcClient`. Whether it works depends on your school's server and the rights of the account. Accounts with two-factor authentication (2FA) cannot use this API.
+- **You develop software for several schools:** apply to Untis for a platform application and use `PlatformClient`. Choose `OneRosterClient` if your software already works with the OneRoster standard.
 
 ## Features
 
-- All 23 documented API methods
+- Three independent clients with the same error handling, logging and configuration
 - Typed results: dates and times are converted, abbreviations become enums
-- Precise exceptions for connection, timeout, HTTP, server and format errors
-- Optional error mode that logs errors instead of throwing them
+- Access tokens, paging, filters and request limits are handled automatically for OneRoster and Platform
+- Protection for real data: writing requests are never repeated automatically, updates can take over all existing values
+- Precise exceptions, or optionally an error mode that logs errors instead of throwing them
 - Interfaces for dependency injection and tests
 - IntelliSense documentation for every public member
 
@@ -34,12 +40,18 @@ class register events, absences and master data as typed C# objects.
 Requires .NET 10 or later.
 
 ```bash
-dotnet add package Maxandy.WebUntis.JsonRpcOldApi
+# Version 2.0 (beta) with all three APIs
+dotnet add package Maxandy.WebUntis.JsonRpcOldApi --prerelease
+
+# Version 1.0.0 (stable), JSON-RPC API only
+dotnet add package Maxandy.WebUntis.JsonRpcOldApi --version 1.0.0
 ```
 
-In Visual Studio: **Manage NuGet Packages** → **Browse** → search for `Maxandy.WebUntis.JsonRpcOldApi`.
+The name of the package dates from version 1.0.0 and remains, so that existing projects can be updated.
 
 ## Quick start
+
+### JSON-RPC
 
 ```csharp
 using WebUntis.JsonRpc;
@@ -61,16 +73,44 @@ finally
 The host name and the school name are part of your WebUntis address:
 `https://`**`school.webuntis.com`**`/WebUntis/?school=`**`my-school`**
 
+### OneRoster and Platform
+
+```csharp
+using WebUntis.Common.Domain.Connection;
+using WebUntis.OneRoster;
+using WebUntis.Platform;
+using WebUntis.Platform.Application.Queries;
+
+var credentials = new ApiCredentials("tenant-id", "client-id", "password");
+
+using var roster = new OneRosterClient(WebUntisEnvironment.Integration, credentials);
+var students = await roster.Students.GetAllAsync();
+
+using var platform = new PlatformClient(WebUntisEnvironment.Integration, credentials);
+var timetable = await platform.Timetable.GetAsync(new TimetableQuery
+{
+    Start = DateTime.Today,
+    End = DateTime.Today.AddDays(7),
+    Classes = [123]
+});
+```
+
+`Integration` is the test environment of Untis. `Production` contains the real data of schools.
+
 ## Documentation
 
 | Topic | |
 | --- | --- |
+| **JSON-RPC** | |
 | [Getting started](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/getting-started.md) | Login, first timetable, common mistakes |
 | [Examples](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/examples.md) | Code snippets for every method |
-| [Errors, logging and configuration](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/configuration.md) | Exceptions, log file, dependency injection, tests |
 | [API reference](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/api-reference.md) | Methods, required rights, result types |
-| [OneRoster](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/oneroster.md) | Client for the OneRoster API (version 2.0) |
-| [Platform API](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/platform.md) | Client for the Untis Platform APIs (version 2.0) |
+| **OneRoster and Platform** | |
+| [OneRoster](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/oneroster.md) | Credentials, filters, all methods |
+| [Platform API](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/platform.md) | Timetable, master data, absences, events, messages |
+| **All clients** | |
+| [Errors, logging and configuration](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/configuration.md) | Exceptions, log file, dependency injection, tests |
+| [Migration from 1.0.0](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/docs/en/migration.md) | Changed names and namespaces |
 | [Changelog](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/CHANGELOG.md) | Changes per version |
 
 ## Contributing and security

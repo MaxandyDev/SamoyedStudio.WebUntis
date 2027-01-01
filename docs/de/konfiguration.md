@@ -2,6 +2,8 @@
 
 [English](../en/configuration.md)
 
+Fehlermodi, Log-Datei und eigenes Logging funktionieren bei allen drei Clients gleich. Die Beispiele verwenden den `JsonRpcClient`.
+
 ## Zwei Fehlermodi
 
 | `EnableLogging` | Verhalten bei einem Fehler |
@@ -36,9 +38,11 @@ catch (WebUntisException ex)
 | Exception | Bedeutung | Zusätzliche Eigenschaften |
 | --- | --- | --- |
 | `WebUntisException` | Basisklasse aller folgenden Fehler | `Method` |
-| `WebUntisNotAuthenticatedException` | Keine aktive Session | |
-| `WebUntisServerException` | Der Server hat einen Fehler gemeldet | `ErrorCode`, `ErrorData` |
+| `WebUntisNotAuthenticatedException` | JSON-RPC: keine aktive Session | |
+| `WebUntisServerException` | JSON-RPC: Der Server hat einen Fehler gemeldet | `ErrorCode`, `ErrorData` |
 | `WebUntisHttpException` | HTTP-Fehler, z. B. 404 oder 503 | `StatusCode`, `ReasonPhrase`, `ResponseBody` |
+| `WebUntisAuthenticationException` | OneRoster, Platform: Zugangsdaten abgelehnt. Ist eine `WebUntisHttpException` | dieselben |
+| `WebUntisApiException` | OneRoster, Platform: Anfrage mit Begründung abgelehnt. Ist eine `WebUntisHttpException` | `ErrorCode`, `RequestId`, `TraceId`, `ValidationErrors` |
 | `WebUntisConnectionException` | Server nicht erreichbar | `Server` |
 | `WebUntisTimeoutException` | Keine rechtzeitige Antwort | `Timeout` |
 | `WebUntisSerializationException` | Unlesbare oder unvollständige Antwort | |
@@ -81,13 +85,17 @@ client.ConfigureLogging(options =>
 | `MaxFileSizeBytes` | 10 MB | Eine volle Datei wird in `<Name>.old` umbenannt. `0` bedeutet unbegrenzt |
 | `AppendToExistingFile` | `true` | `false` überschreibt eine vorhandene Datei beim ersten Eintrag |
 
-## Session
+## Session (JSON-RPC)
 
 - Melde dich ab, sobald du fertig bist. `Dispose` übernimmt das nicht.
 - Eine Session läuft nach einiger Zeit ab. Die Bibliothek verwirft sie dann, und weitere Aufrufe scheitern mit `WebUntisNotAuthenticatedException`, bis du dich neu anmeldest.
 - Ein Client hält eine Session. Verwende für jedes Benutzerkonto eine eigene Instanz.
 
+`OneRosterClient` und `PlatformClient` haben keine Session. Sie erneuern ihre Zugriffstoken automatisch.
+
 ## Timeout und Proxy
+
+Für OneRoster und Platform siehe [Einstellungen](oneroster.md#einstellungen). Für JSON-RPC:
 
 ```csharp
 using System.Net;
@@ -118,6 +126,20 @@ var services = new ServiceCollection();
 services.AddScoped<IJsonRpcClient>(_ => new JsonRpcClient("school.webuntis.com", "my-school"));
 ```
 
+`OneRosterClient` und `PlatformClient` gehören zu einer Schule und werden mehrfach verwendet. Registriere sie deshalb als Singleton:
+
+```csharp
+using Microsoft.Extensions.DependencyInjection;
+using WebUntis.Common.Domain.Connection;
+using WebUntis.OneRoster;
+using WebUntis.Platform;
+
+var services = new ServiceCollection();
+var credentials = new ApiCredentials("tenant-id", "client-id", "password");
+services.AddSingleton<IOneRosterClient>(_ => new OneRosterClient(WebUntisEnvironment.Integration, credentials));
+services.AddSingleton<IPlatformClient>(_ => new PlatformClient(WebUntisEnvironment.Integration, credentials));
+```
+
 ## Eigenes Logging
 
 Implementiere `ILogger` dieser Bibliothek, um Einträge weiterzuleiten, zum Beispiel an `Microsoft.Extensions.Logging`:
@@ -144,7 +166,7 @@ public sealed class ForwardingLogger(ILogger<ForwardingLogger> target) : WebUnti
 
 ## Eigene Anwendung testen
 
-Verwende in deinen Klassen `IJsonRpcClient` und ersetze es durch einen Mock. Willst du stattdessen mit echtem JSON testen, übergib einen eigenen `HttpMessageHandler`:
+Verwende in deinen Klassen `IJsonRpcClient`, `IOneRosterClient` oder `IPlatformClient` und ersetze es durch einen Mock. Willst du stattdessen mit echtem JSON testen, übergib einen eigenen `HttpMessageHandler`, bei OneRoster und Platform über `ApiClientOptions.MessageHandler`. Beispiel für JSON-RPC:
 
 ```csharp
 using System.Net;
