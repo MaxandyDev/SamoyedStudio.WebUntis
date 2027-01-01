@@ -1,15 +1,15 @@
-# Maxandy.WebUntis.JsonRpcOldApi
+# SamoyedStudio.WebUntis
 
 [![CI](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/actions/workflows/ci.yml/badge.svg)](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/actions/workflows/ci.yml)
 [![Security](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/actions/workflows/security.yml/badge.svg)](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/actions/workflows/security.yml)
-[![NuGet](https://img.shields.io/nuget/v/Maxandy.WebUntis.JsonRpcOldApi)](https://www.nuget.org/packages/Maxandy.WebUntis.JsonRpcOldApi)
+[![NuGet](https://img.shields.io/nuget/vpre/SamoyedStudio.WebUntis)](https://www.nuget.org/packages/SamoyedStudio.WebUntis)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/LICENSE)
 
 Unofficial .NET client for **all three APIs of WebUntis**: timetables, substitutions, exams, absences, master data, messages and more as typed C# objects.
 
 [Deutsche Version](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/blob/main/README.de.md)
 
-> **Version 2.0 is a beta.** The stable version 1.0.0 contains **only the JSON-RPC API** and uses other names, see its [documentation](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/tree/v1.0.0). `OneRosterClient` and `PlatformClient` are new in 2.0 and tested with simulated responses, not yet with a real server.
+> **Version 2.0 is a beta.** The stable version 1.0.0 was published as `Maxandy.WebUntis.JsonRpcOldApi`. It contains **only the JSON-RPC API** and uses other names, see its [documentation](https://github.com/MaxandyDev/SamoyedStudio.WebUntis/tree/v1.0.0). `OneRosterClient` and `PlatformClient` are new in 2.0 and tested with simulated responses, not yet with a real server.
 
 ## Which client do I need?
 
@@ -41,13 +41,13 @@ Requires .NET 10 or later.
 
 ```bash
 # Version 2.0 (beta) with all three APIs
-dotnet add package Maxandy.WebUntis.JsonRpcOldApi --prerelease
+dotnet add package SamoyedStudio.WebUntis --prerelease
 
 # Version 1.0.0 (stable), JSON-RPC API only
 dotnet add package Maxandy.WebUntis.JsonRpcOldApi --version 1.0.0
 ```
 
-The name of the package dates from version 1.0.0 and remains, so that existing projects can be updated.
+In Visual Studio: **Manage NuGet Packages** → **Browse** → activate **Include prerelease** → search for `SamoyedStudio.WebUntis`.
 
 ## Quick start
 

@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\WebUntisLib\Maxandy.WebUntis.JsonRpcOldApi.csproj" />
+    <ProjectReference Include="..\WebUntisLib\SamoyedStudio.WebUntis.csproj" />
   </ItemGroup>
 
 </Project>

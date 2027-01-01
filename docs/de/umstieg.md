@@ -4,7 +4,16 @@
 
 Version 2.0 enthält drei APIs statt einer. Deshalb heißen Klassen und Namespaces der JSON-RPC-API jetzt anders. **Methoden, Parameter und Ergebnisse sind unverändert.** Du musst nur Namen ersetzen.
 
-## 1. Klassennamen ersetzen
+## 1. Paket ersetzen
+
+Das Paket hat einen neuen Namen, weil es nicht mehr nur die alte JSON-RPC-API enthält.
+
+```bash
+dotnet remove package Maxandy.WebUntis.JsonRpcOldApi
+dotnet add package SamoyedStudio.WebUntis --prerelease
+```
+
+## 2. Klassennamen ersetzen
 
 | 1.0.0 | 2.0 |
 | --- | --- |
@@ -16,7 +25,7 @@ Version 2.0 enthält drei APIs statt einer. Deshalb heißen Klassen und Namespac
 
 Die meisten Programme verwenden nur den ersten.
 
-## 2. Namespaces ersetzen
+## 3. Namespaces ersetzen
 
 | Verwendet für | 1.0.0 | 2.0 |
 | --- | --- | --- |

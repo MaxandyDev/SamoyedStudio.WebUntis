@@ -4,7 +4,7 @@ All notable changes are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows
 [Semantic Versioning](https://semver.org/).
 
-## [2.0.0-beta.1]
+## [2.0.0-beta.2]
 
 Version 2.0 adds the OneRoster and Untis Platform APIs next to the JSON-RPC API.
 The new clients are tested with simulated responses, not yet with a real server.
@@ -13,6 +13,7 @@ The new clients are tested with simulated responses, not yet with a real server.
 
 See [migration guide](docs/en/migration.md). Methods, parameters and results of the JSON-RPC API are unchanged.
 
+- **New package name:** `SamoyedStudio.WebUntis` replaces `Maxandy.WebUntis.JsonRpcOldApi`.
 - The library is divided into `WebUntis.JsonRpc` and `WebUntis.Common`. Namespaces have changed accordingly.
 - Renamed types:
 
@@ -39,7 +40,7 @@ See [migration guide](docs/en/migration.md). Methods, parameters and results of 
 
 ## [1.0.0]
 
-First public release. Covers the JSON-RPC API only.
+First public release, published as `Maxandy.WebUntis.JsonRpcOldApi`. Covers the JSON-RPC API only.
 
 - Client for all methods of the WebUntis JSON-RPC API: session, master data, calendar, timetables,
   substitutions, exams, class register, absences, person search and import time.

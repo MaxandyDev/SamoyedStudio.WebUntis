@@ -52,10 +52,10 @@ One-time setup:
 
 For each release:
 
-1. Change `<Version>` in `WebUntisLib/Maxandy.WebUntis.JsonRpcOldApi.csproj` and update `CHANGELOG.md`.
+1. Change `<Version>` in `WebUntisLib/SamoyedStudio.WebUntis.csproj` and update `CHANGELOG.md`.
 2. Merge the change into `main` and wait for the checks.
 3. Push a matching tag, e.g. `git tag v2.0.0` and `git push origin v2.0.0`.
 
-Versions with a suffix such as `2.0.0-beta.1` are published as prerelease. NuGet only installs them on request.
+Versions with a suffix such as `2.0.0-beta.2` are published as prerelease. NuGet only installs them on request.
 
 The workflow tests and publishes the package and creates the GitHub release. A version on nuget.org cannot be replaced.

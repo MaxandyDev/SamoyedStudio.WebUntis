@@ -26,7 +26,7 @@ You also need the user name and password of a WebUntis account. Accounts that ca
 ```bash
 dotnet new console -o MyTimetable
 cd MyTimetable
-dotnet add package Maxandy.WebUntis.JsonRpcOldApi --prerelease
+dotnet add package SamoyedStudio.WebUntis --prerelease
 ```
 
 ## 3. Read a timetable
