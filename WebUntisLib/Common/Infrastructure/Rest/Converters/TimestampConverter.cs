@@ -20,7 +20,7 @@ namespace WebUntis.Common.Infrastructure.Rest.Converters
 
         public override void Write(Utf8JsonWriter writer, DateTimeOffset? value, JsonSerializerOptions options)
         {
-            if (value.HasValue) writer.WriteStringValue(value.Value);
+            if (value.HasValue) writer.WriteStringValue(value.Value.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.FFF'Z'", CultureInfo.InvariantCulture));
             else writer.WriteNullValue();
         }
     }

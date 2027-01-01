@@ -5,7 +5,6 @@ using System.Text.Json;
 using WebUntis.Common.Application.Interfaces;
 using WebUntis.Common.Application.Requests;
 using WebUntis.Common.Domain.Connection;
-using WebUntis.Common.Domain.Exceptions;
 
 namespace WebUntis.Common.Infrastructure.Rest
 {
@@ -32,25 +31,13 @@ namespace WebUntis.Common.Infrastructure.Rest
         }
 
         public async Task<TResult> SendAsync<TResult>(ApiRequest request, CancellationToken ct)
-        {
-            string body = await SendCoreAsync(request, ct).ConfigureAwait(false);
-
-            try
-            {
-                return JsonSerializer.Deserialize<TResult>(body, RestJson.Options)
-                       ?? throw new WebUntisSerializationException(request.Name, new InvalidOperationException("Response contains no result."));
-            }
-            catch (JsonException ex)
-            {
-                throw new WebUntisSerializationException(request.Name, ex);
-            }
-        }
+            => ResponseReader.Read<TResult>(request, await SendCoreAsync(request, ct).ConfigureAwait(false));
 
         public Task SendAsync(ApiRequest request, CancellationToken ct) => SendCoreAsync(request, ct);
 
         private async Task<string> SendCoreAsync(ApiRequest request, CancellationToken ct)
         {
-            bool canRepeat = request.Method == HttpMethod.Get;
+            bool canRepeat = request.IsReadOnly;
             bool tokenRenewed = false;
 
             for (int attempt = 1; ; attempt++)

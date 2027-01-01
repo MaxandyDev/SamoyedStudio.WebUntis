@@ -9,6 +9,14 @@ namespace WebUntis.Common.Application.Requests
         public string Path { get; }
         public object? Body { get; }
 
+        /// <summary>
+        /// Possible names of the property that contains the result. Empty if the response itself is the result.
+        /// </summary>
+        public IReadOnlyList<string> ResultNames { get; private set; } = Array.Empty<string>();
+
+        /// <summary>true if the request only reads data, so that it can be repeated after an error.</summary>
+        public bool IsReadOnly { get; private set; }
+
         /// <summary>Name for messages. Contains no parameters, because these can contain personal data.</summary>
         public string Name => $"{Method} {Path}";
 
@@ -17,6 +25,7 @@ namespace WebUntis.Common.Application.Requests
             Method = method;
             Path = path;
             Body = body;
+            IsReadOnly = method == HttpMethod.Get;
         }
 
         /// <param name="path">Path relative to the gateway. Values must be escaped with <see cref="Segment"/>.</param>
@@ -31,6 +40,24 @@ namespace WebUntis.Common.Application.Requests
         {
             if (value != null)
                 _parameters.Add(new(name, value));
+            return this;
+        }
+
+        /// <summary>Adds a query parameter several times, once per value.</summary>
+        public ApiRequest WithAll(string name, IEnumerable<string> values)
+            => With(values.Select(value => new KeyValuePair<string, string>(name, value)));
+
+        /// <summary>Takes the result out of the first of these properties that the response contains.</summary>
+        public ApiRequest Unwrap(params string[] names)
+        {
+            ResultNames = names;
+            return this;
+        }
+
+        /// <summary>Marks a request that only reads data although it does not use GET.</summary>
+        public ApiRequest AsQuery()
+        {
+            IsReadOnly = true;
             return this;
         }
 

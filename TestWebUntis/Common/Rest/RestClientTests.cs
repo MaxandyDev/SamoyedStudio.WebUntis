@@ -165,6 +165,18 @@ namespace WebUntis.Tests.Common.Rest
         }
 
         [Fact]
+        public async Task PostThatOnlyReads_IsRepeated()
+        {
+            using var api = new ApiFixture();
+            api.Server.Respond("", HttpStatusCode.ServiceUnavailable).Respond("""{"b":[1]}""");
+
+            var result = await api.Rest.SendAsync<List<int>>(ApiRequest.Post("a", new { x = 1 }).AsQuery().Unwrap("a", "b"), default);
+
+            Assert.Equal(new[] { 1 }, result);
+            Assert.Equal(new[] { """{"x":1}""", """{"x":1}""" }, api.Server.Calls.Select(c => c.Body));
+        }
+
+        [Fact]
         public async Task ServerError_IsNotRepeated()
         {
             using var api = new ApiFixture();
