@@ -5,8 +5,19 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please remove passwords, session ids and personal data of students and teachers from everything you post.
+        Please remove passwords, session ids, access tokens and personal data of students and teachers from everything you post.
         English and German are both welcome.
+  - type: dropdown
+    id: api
+    attributes:
+      label: Client
+      options:
+        - JsonRpcClient
+        - OneRosterClient
+        - PlatformClient
+        - Several or none of them
+    validations:
+      required: true
   - type: textarea
     id: description
     attributes:
@@ -29,7 +40,7 @@ body:
     id: version
     attributes:
       label: Package version
-      placeholder: 1.0.0
+      placeholder: 2.0.0-beta.1
     validations:
       required: true
   - type: input

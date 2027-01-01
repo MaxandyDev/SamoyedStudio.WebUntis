@@ -1,6 +1,8 @@
-# Examples
+# Examples for the JSON-RPC API
 
 [Deutsch](../de/beispiele.md)
+
+Examples for the other clients are part of their guides: [OneRoster](oneroster.md) and [Platform API](platform.md).
 
 All snippets assume a logged-in `client` as shown in [Getting started](getting-started.md) and these namespaces:
 

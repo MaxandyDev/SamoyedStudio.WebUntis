@@ -1,6 +1,9 @@
-# API reference
+# API reference for the JSON-RPC API
 
 [Deutsch](../de/api-referenz.md)
+
+The methods of the other clients are listed in their guides: [OneRoster](oneroster.md#methods) and
+[Platform API](platform.md#methods).
 
 Parameters and properties are described in the code; your editor shows the description when you hover over a member.
 This page gives an overview.

@@ -1,6 +1,8 @@
-# Beispiele
+# Beispiele für die JSON-RPC-API
 
 [English](../en/examples.md)
+
+Beispiele für die anderen Clients stehen in deren Anleitungen: [OneRoster](oneroster.md) und [Platform-API](platform.md).
 
 Alle Beispiele setzen einen angemeldeten `client` wie in [Erste Schritte](erste-schritte.md) und diese Namespaces voraus:
 

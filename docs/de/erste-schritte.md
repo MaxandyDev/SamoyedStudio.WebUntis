@@ -1,6 +1,9 @@
-# Erste Schritte
+# Erste Schritte mit der JSON-RPC-API
 
 [English](../en/getting-started.md)
+
+Diese Seite beschreibt den `JsonRpcClient`. Die anderen Clients haben eigene Anleitungen: [OneRoster](oneroster.md) und
+[Platform-API](platform.md).
 
 ## 1. Server und Schule finden
 
@@ -23,7 +26,7 @@ Außerdem brauchst du Benutzername und Passwort eines WebUntis-Kontos. Konten, d
 ```bash
 dotnet new console -o MyTimetable
 cd MyTimetable
-dotnet add package Maxandy.WebUntis.JsonRpcOldApi
+dotnet add package Maxandy.WebUntis.JsonRpcOldApi --prerelease
 ```
 
 ## 3. Stundenplan lesen

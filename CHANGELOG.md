@@ -4,11 +4,14 @@ All notable changes are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.0.0-beta.1]
 
 Version 2.0 adds the OneRoster and Untis Platform APIs next to the JSON-RPC API.
+The new clients are tested with simulated responses, not yet with a real server.
 
 ### Changed (breaking)
+
+See [migration guide](docs/en/migration.md). Methods, parameters and results of the JSON-RPC API are unchanged.
 
 - The library is divided into `WebUntis.JsonRpc` and `WebUntis.Common`. Namespaces have changed accordingly.
 - Renamed types:

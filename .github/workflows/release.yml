@@ -68,6 +68,10 @@ jobs:
         with:
           name: package
           path: artifacts
-      - run: gh release create "$GITHUB_REF_NAME" artifacts/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+      - name: Create release
+        run: |
+          options=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then options+=(--prerelease); fi # e.g. v2.0.0-beta.1
+          gh release create "$GITHUB_REF_NAME" artifacts/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes "${options[@]}"
         env:
           GH_TOKEN: ${{ github.token }}
