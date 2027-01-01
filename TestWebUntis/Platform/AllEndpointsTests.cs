@@ -11,6 +11,10 @@ namespace WebUntis.Tests.Platform
         public static IEnumerable<object[]> AllCalls => PlatformCalls.All;
         public static IEnumerable<object[]> ReadingCalls => PlatformCalls.Reading;
         public static IEnumerable<object[]> WritingCalls => PlatformCalls.Writing;
+        public static IEnumerable<object[]> JsonCalls => PlatformCalls.WithJsonBody;
+
+        [Fact]
+        public void AllDocumentedEndpoints_AreCovered() => Assert.Equal(47, AllCalls.Count());
 
         private static Task<object> Invoke(PlatformFixture api, string name, CancellationToken ct = default)
             => PlatformCalls.Find(name).Invoke(api.Client, ct);
@@ -25,6 +29,7 @@ namespace WebUntis.Tests.Platform
             object result = await Invoke(api, name);
 
             Assert.Equal(PlatformFixture.BaseUrl + call.Url, Assert.Single(api.Server.Calls).Url);
+            if (call.IsWriting) Assert.Equal(call.Method, api.Server.LastCall.Method.Method);
 
             // Every value of the response has to arrive in the result.
             HashSet<string> actual = JsonLeaves.OfObject(result);
@@ -48,7 +53,7 @@ namespace WebUntis.Tests.Platform
         }
 
         [Theory]
-        [MemberData(nameof(WritingCalls))]
+        [MemberData(nameof(JsonCalls))]
         public async Task Writing_SendsExactBody(string name)
         {
             PlatformCall call = PlatformCalls.Find(name);

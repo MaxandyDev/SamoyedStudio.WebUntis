@@ -62,6 +62,20 @@ namespace WebUntis.Tests.Common.Rest
             Assert.Null(ex.ErrorCode);
         }
 
+        [Fact]
+        public async Task NotificationWithoutValidRecipient()
+        {
+            var ex = Assert.IsType<WebUntisApiException>(await SendAsync("""
+                {"externalId":"n1","status":"NO_VALID_RECIPIENT_USER_FOUND","recipientFailures":[
+                 {"userUuid":"secret-id","reason":"NOT_ACTIVE"},{"userUuid":"b","reason":"NOT_ACTIVE"},{"userUuid":"c","reason":"NOT_FOUND"},1]}
+                """, HttpStatusCode.UnprocessableEntity));
+
+            Assert.Equal("NO_VALID_RECIPIENT_USER_FOUND", ex.ErrorCode);
+            Assert.Contains("2 x NOT_ACTIVE, 1 x NOT_FOUND", ex.Message);
+            Assert.DoesNotContain("secret-id", ex.Message);
+            Assert.IsType<WebUntisApiException>(await SendAsync("""{"recipientFailures":null}"""));
+        }
+
         [Theory]
         [InlineData("\"invalid data\"")]
         [InlineData("[\"invalid data\"]")]

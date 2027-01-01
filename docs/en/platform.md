@@ -2,11 +2,11 @@
 
 [Deutsch](../de/platform.md)
 
-`PlatformClient` gives access to master data, timetables, exams, lessons and absences through the
-[Untis Platform APIs](https://developer.untis.com/api-reference/webuntis-apis/).
+`PlatformClient` gives access to master data, timetables, exams, lessons, absences, events and messages through
+the [Untis Platform APIs](https://developer.untis.com/api-reference/webuntis-apis/).
 
-> This client is part of version 2.0, which is still under development. So far it contains the methods listed below. Writing
-> absences, events and messages will follow. It is tested with simulated responses, not yet with a real server.
+> This client is part of version 2.0, which is still under development. It covers all 47 current endpoints of the
+> Platform APIs. It is tested with simulated responses, not yet with a real server.
 
 It uses the same [credentials and environments](oneroster.md#credentials) as the OneRoster client.
 
@@ -41,7 +41,10 @@ Create the client once and reuse it. Access tokens are requested and renewed aut
 | `Exams` | `GetAllAsync`, `GetTypesAsync` |
 | `Lessons` | `GetAllAsync` |
 | `StudentAbsences` | `GetAsync`, `GetReportByStudentAsync`, `GetReportByClassAsync`, `GetLessonReportAsync` |
-| `TeacherAbsences` | `GetReasonsAsync` |
+| `TeacherAbsences` | `GetAllAsync`, `GetAsync`, `CreateAsync`, `UpdateAsync`, `DeleteAsync`, `GetReasonsAsync` |
+| `CalendarEvents` | `ApplyAsync`, `DeleteAllAsync` |
+| `Messages` | `SendAsync` |
+| `Notifications` | `SendAsync`, `SendEmergencyAsync` |
 
 "Read" stands for `GetAllAsync`, `GetPageAsync` and `GetAsync`, "create" for `CreateAsync` and "change" for `UpdateAsync`.
 The API cannot delete master data.
@@ -173,7 +176,7 @@ foreach (var lesson in await platform.Lessons.GetAllAsync(start: new DateOnly(20
 
 `Lessons` also contains students without a user account, unlike OneRoster.
 
-## Absences
+## Absences of students
 
 ```csharp
 var start = new DateTime(2026, 9, 1);
@@ -189,11 +192,99 @@ var absences = await platform.StudentAbsences.GetAsync([1, 2, 3], start, end);
 
 // Absences in relation to the periods of each lesson
 var lessons = await platform.StudentAbsences.GetLessonReportAsync(studentId: 1);
-
-var reasons = await platform.TeacherAbsences.GetReasonsAsync();
 ```
 
 If the school does not use the class register, these calls result in HTTP status 404.
+
+## Absences of teachers
+
+```csharp
+using WebUntis.Platform.Application.Inputs;
+using WebUntis.Platform.Application.Queries;
+
+var created = await platform.TeacherAbsences.CreateAsync(teacherId: 42, new TeacherAbsenceInput
+{
+    Start = new DateTime(2026, 9, 7, 8, 0, 0),
+    End = new DateTime(2026, 9, 8, 16, 0, 0),
+    Note = "Training"
+});
+
+// Change: take over all values, change one of them
+await platform.TeacherAbsences.UpdateAsync(created.Id,
+    TeacherAbsenceInput.FromExisting(created) with { End = new DateTime(2026, 9, 9, 16, 0, 0) });
+
+await platform.TeacherAbsences.DeleteAsync(created.Id);
+
+var absences = await platform.TeacherAbsences.GetAllAsync(new TeacherAbsenceQuery { Start = new DateOnly(2026, 9, 1) });
+```
+
+`GetReasonsAsync` returns the possible reasons.
+
+## Events in the timetable
+
+```csharp
+using WebUntis.Platform.Application.Inputs;
+using WebUntis.Platform.Domain.Enums;
+
+await platform.CalendarEvents.ApplyAsync(new CalendarEventChanges
+{
+    Add =
+    [
+        new CalendarEventInput
+        {
+            EventId = "sports-day-2026", // id in your application
+            Summary = "Sports day",
+            Time = EventTime.Local(new DateTime(2026, 9, 18, 9, 0, 0), new DateTime(2026, 9, 18, 13, 0, 0)),
+            Audiences =
+            [
+                EventAudience.All(EEventAudience.Student),                // all students
+                EventAudience.Only(EEventAudience.Teacher, [42, 43])      // only these teachers
+            ]
+        }
+    ],
+    Delete = ["old-event"]
+});
+```
+
+- The API only accepts events of your own application. It cannot read them.
+- **An event for a whole group needs `EventAudience.All`.** An empty list of ids is rejected, so that an event does not become visible
+  to everybody by mistake.
+- `EventTime` has three forms: `AllDay`, `Local` (time of day of the users) and `Exact` (point in time).
+- `Update` replaces everything that is stored for the id, including the groups. Always send the complete event.
+- `DeleteAllAsync` deletes **all** events of your application at this school.
+
+## Messages and push notifications
+
+```csharp
+using WebUntis.Platform.Application.Inputs;
+
+var result = await platform.Messages.SendAsync(new MessageInput
+{
+    Subject = "New timetable",
+    Content = "The [new timetable](https://example.com) is online.",
+    RecipientUserUuids = ["5c1732e9-6671-419a-bc95-aaaaaaaaaaaa"], // ExternUuid of the user
+    Attachments = [new MessageAttachment { FileName = "plan.pdf", ContentType = "application/pdf", Content = File.ReadAllBytes("plan.pdf") }]
+});
+
+if (result.HasProblems)
+    Console.WriteLine(string.Join(Environment.NewLine, result.Error.Details));
+
+await platform.Notifications.SendAsync(new NotificationInput
+{
+    ExternalId = "news-42",
+    Category = "news.published",
+    Subject = "New timetable",
+    Body = "The new timetable is online.",
+    RecipientUserUuids = ["5c1732e9-6671-419a-bc95-aaaaaaaaaaaa"]
+});
+```
+
+- **These methods reach real people.** Test them in the integration environment.
+- Messages support Markdown. Your application appears as the sender.
+- If only some recipients are valid, the call succeeds. `MessageResult.HasProblems` and `NotificationResult.RecipientFailures` show
+  who was not reached. If there is no valid recipient, the call fails.
+- A push notification can have up to 5000 recipients. Split larger groups and use the same `CorrelationId`.
+- `SendEmergencyAsync` sends an emergency notification with high priority, e.g. for an evacuation. It requires a separate right.
 
 ## Time zones
 

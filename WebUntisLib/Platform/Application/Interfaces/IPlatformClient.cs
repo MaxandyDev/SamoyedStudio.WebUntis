@@ -47,5 +47,14 @@ namespace WebUntis.Platform
 
         /// <summary>Absences of teachers.</summary>
         ITeacherAbsenceArea TeacherAbsences { get; }
+
+        /// <summary>Events of your application in the timetable.</summary>
+        ICalendarEventArea CalendarEvents { get; }
+
+        /// <summary>Messages in WebUntis.</summary>
+        IMessageArea Messages { get; }
+
+        /// <summary>Push notifications to mobile devices.</summary>
+        INotificationArea Notifications { get; }
     }
 }

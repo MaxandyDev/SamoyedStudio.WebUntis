@@ -15,7 +15,8 @@ using WebUntis.Platform.Domain.Entities.Teachers;
 namespace WebUntis.Platform
 {
     /// <summary>
-    /// Client for the Untis Platform APIs: timetables, exams, lessons, absences and master data.
+    /// Client for the Untis Platform APIs: master data, timetables, exams, lessons, absences,
+    /// events, messages and push notifications.
     /// It requires credentials of a platform application, not a WebUntis user account.
     /// </summary>
     /// <example>
@@ -62,6 +63,15 @@ namespace WebUntis.Platform
         /// <inheritdoc/>
         public ITeacherAbsenceArea TeacherAbsences { get; }
 
+        /// <inheritdoc/>
+        public ICalendarEventArea CalendarEvents { get; }
+
+        /// <inheritdoc/>
+        public IMessageArea Messages { get; }
+
+        /// <inheritdoc/>
+        public INotificationArea Notifications { get; }
+
         /// <summary>Creates a client. The connection is established with the first call.</summary>
         /// <param name="environment">Test environment or live system.</param>
         /// <param name="credentials">Credentials for one school.</param>
@@ -88,6 +98,9 @@ namespace WebUntis.Platform
             Lessons = new LessonArea(Executor, Rest);
             StudentAbsences = new StudentAbsenceArea(Executor, Rest);
             TeacherAbsences = new TeacherAbsenceArea(Executor, Rest);
+            CalendarEvents = new CalendarEventArea(Executor, Rest);
+            Messages = new MessageArea(Executor, Rest);
+            Notifications = new NotificationArea(Executor, Rest);
         }
     }
 }
